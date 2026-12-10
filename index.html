@@ -1,0 +1,925 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" content="#f1f2f6" />
+<link rel="icon" href="data:," />
+<title>RG 4.0 – exportierbare Variante</title>
+<style>
+  :root{
+    --bg:#f1f2f6;
+    --bg2:#e9ebf1;
+    --card:#ffffff;
+    --ink:#0b0b12;
+    --muted:#6f7382;
+    --muted2:#9aa0b0;
+    --line:#e7e8ee;
+    --blue:#1d4ed8;
+    --violet:#7c3aed;
+    --green:#0a7a4d;
+    --green-bg:#e6f6ee;
+    --red:#c81e1e;
+    --red-bg:#fdecec;
+    --amber:#9a6a00;
+    --amber-bg:#fdf3d7;
+    --radius:28px;
+    --shadow:0 10px 30px rgba(16,20,50,.07), 0 2px 8px rgba(16,20,50,.05);
+    --grad:linear-gradient(128deg,#081638 0%,#14337a 34%,#2563eb 68%,#7c3aed 100%);
+    /* seit Design-Umschalter: bisher fest verdrahtete Farben als Tokens */
+    --surface2:#eef0f5;   /* Knopf-, Balken- und Pillen-Grund */
+    --field:#fbfbfc;      /* Eingabefelder, leerer Zustand */
+    --soft:#f7f8fa;       /* Checklisten-Zeilen */
+    --label:#3c4152;      /* Feldbeschriftung, Navigation */
+    --primary:#0b0b12;    /* Primaerknopf, aktive Pille, Rahmen „Naechste Aktion" */
+    --on-primary:#ffffff;
+    --on-blue:#ffffff;
+    --accent-bg:#e3ebfd;
+    --empty-line:#cfd3e0;
+    --red-line:#f3c2c2;
+    --fill:linear-gradient(90deg,#2563eb,#7c3aed);
+    --focus:rgba(37,99,235,.5);
+    --hero-shadow:0 22px 44px rgba(20,40,120,.28);
+    --nav-bg:rgba(255,255,255,.92);
+    --nav-shadow:0 16px 40px rgba(16,20,50,.18);
+    --dot:#4ade80;
+  }
+  /* ---------- Zimmermann Capital · Dunkel (Navy/Gold) ---------- */
+  html[data-theme="zc-dark"]{
+    color-scheme:dark;
+    --bg:#0a1628;--bg2:#0a1628;--card:#0f1f38;--ink:#eef2f7;--muted:#b3bfd1;--muted2:#8f9bb1;--line:#263b5e;
+    --blue:#d4af37;--violet:#b8941f;
+    --green:#3fcf8e;--green-bg:rgba(63,207,142,.14);--red:#ff7a7a;--red-bg:rgba(255,122,122,.14);--amber:#f0b04a;--amber-bg:rgba(240,176,74,.14);
+    --shadow:0 1px 0 rgba(255,255,255,.03) inset,0 1px 2px rgba(0,0,0,.35);
+    --grad:linear-gradient(128deg,#071022 0%,#0f2547 45%,#17325c 72%,#6b5410 100%);
+    --surface2:#16294a;--field:#0a1628;--soft:#16294a;--label:#d2dae6;
+    --primary:#d4af37;--on-primary:#0a1628;--on-blue:#0a1628;--accent-bg:rgba(212,175,55,.14);
+    --empty-line:#35507a;--red-line:rgba(255,122,122,.45);
+    --fill:linear-gradient(90deg,#b8941f,#d4af37);--focus:rgba(212,175,55,.6);
+    --hero-shadow:0 18px 40px rgba(0,0,0,.45);--nav-bg:rgba(15,31,56,.94);--nav-shadow:0 16px 40px rgba(0,0,0,.5);--dot:#0a1628;
+  }
+  /* ---------- Zimmermann Capital · Hell ---------- */
+  html[data-theme="zc-light"]{
+    color-scheme:light;
+    --bg:#f3f5f8;--bg2:#eceff4;--card:#ffffff;--ink:#0a1628;--muted:#46556b;--muted2:#5f6c82;--line:#dde3eb;
+    --blue:#17325c;--violet:#b8941f;
+    --green:#0f7a4f;--green-bg:#ecf7f1;--red:#c0362c;--red-bg:#fbefee;--amber:#a35c00;--amber-bg:#fdf3e3;
+    --shadow:0 1px 2px rgba(10,22,40,.06),0 6px 18px -6px rgba(10,22,40,.14);
+    --grad:linear-gradient(128deg,#0a1628 0%,#17325c 60%,#7a5d12 100%);
+    --surface2:#eef2f9;--field:#f8fafc;--soft:#f3f5f8;--label:#2b3a52;
+    --primary:#0a1628;--on-primary:#ffffff;--on-blue:#ffffff;--accent-bg:#eef2f9;
+    --empty-line:#c9d2de;--red-line:#f0c4c0;
+    --fill:linear-gradient(90deg,#17325c,#b8941f);--focus:rgba(23,50,92,.45);
+    --hero-shadow:0 18px 40px rgba(10,22,40,.25);--nav-bg:rgba(255,255,255,.94);--nav-shadow:0 16px 40px rgba(10,22,40,.16);--dot:#b8941f;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    font-size:17px;
+    line-height:1.45;
+    padding-bottom:calc(112px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    -webkit-font-smoothing:antialiased;
+  }
+  button,[role="button"],select,summary,input:not([type="checkbox"]){min-height:44px}
+  button{font:inherit;cursor:pointer}
+  input,select,textarea{font:inherit;color:var(--ink)}
+  a{color:var(--blue)}
+
+  .wrap{max-width:1120px;margin:0 auto;padding:22px 18px 10px}
+  @media(min-width:760px){.wrap{padding:34px 28px 10px}}
+
+  /* Kopf */
+  .tophead{margin:6px 2px 20px}
+  .tophead h1{font-size:clamp(30px,5.4vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 8px;font-weight:800}
+  .tophead p{margin:0;color:var(--muted);font-size:17px;max-width:62ch}
+  .variant-badge{display:inline-flex;align-items:center;gap:8px;background:var(--primary);color:var(--on-primary);border-radius:999px;padding:7px 14px;font-size:13.5px;font-weight:600;margin-bottom:14px}
+  .variant-badge i{width:8px;height:8px;border-radius:50%;background:var(--dot);display:inline-block}
+
+  /* Verlaufskarte */
+  .hero{
+    background:var(--grad);
+    border-radius:32px;
+    color:#fff;
+    padding:26px 24px 24px;
+    box-shadow:var(--hero-shadow);
+    position:relative;overflow:hidden;
+  }
+  .hero::after{content:"";position:absolute;right:-70px;top:-90px;width:280px;height:280px;border-radius:50%;background:rgba(255,255,255,.10)}
+  .hero .label{font-size:14px;opacity:.82;font-weight:600;letter-spacing:.02em}
+  .hero .big{font-size:clamp(38px,7vw,56px);font-weight:800;letter-spacing:-.02em;line-height:1.05;margin:4px 0 4px}
+  .hero .sub{opacity:.85;font-size:15.5px;margin:0 0 20px;max-width:56ch}
+  .glass-grid{display:grid;grid-template-columns:1fr;gap:10px;position:relative;z-index:1}
+  @media(min-width:640px){.glass-grid{grid-template-columns:repeat(3,1fr)}}
+  .glass{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:20px;padding:14px 16px}
+  .glass .k{font-size:13px;opacity:.85;font-weight:600}
+  .glass .v{font-size:23px;font-weight:800;margin-top:2px;letter-spacing:-.01em}
+  .progress{height:12px;border-radius:999px;background:rgba(255,255,255,.22);overflow:hidden;margin-top:18px;position:relative;z-index:1}
+  .progress > div{height:100%;background:#fff;border-radius:999px;transition:width .4s ease;min-width:0}
+
+  /* Karten & Raster */
+  .grid{display:grid;grid-template-columns:1fr;gap:16px;margin-top:16px}
+  @media(min-width:760px){.grid.two{grid-template-columns:1fr 1fr}.grid.three{grid-template-columns:repeat(3,1fr)}}
+  .card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px}
+  .card h2{font-size:21px;margin:0 0 6px;letter-spacing:-.01em;font-weight:800}
+  .card h3{font-size:17px;margin:0 0 6px;font-weight:750}
+  .card p{margin:0 0 10px;color:var(--muted)}
+  .card p:last-child{margin-bottom:0}
+  .small{font-size:14px;color:var(--muted)}
+  .tiny{font-size:13px;color:var(--muted2)}
+
+  .next-action{border:2px solid var(--primary)}
+  .next-action .cta-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+
+  /* Buttons */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;border:1px solid transparent;padding:11px 20px;font-weight:700;font-size:15.5px;background:var(--surface2);color:var(--ink);text-decoration:none;min-height:46px}
+  .btn.primary{background:var(--primary);color:var(--on-primary)}
+  .btn.blue{background:var(--blue);color:var(--on-blue)}
+  .btn.ghost{background:var(--card);border-color:var(--line)}
+  .btn.danger{background:var(--red-bg);color:var(--red)}
+  .btn.danger-solid{background:var(--red);color:#fff}
+  .btn.small{padding:8px 14px;min-height:38px;font-size:14px}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .btn:focus-visible,.navbtn:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+
+  /* Kennzahlen */
+  .kpis{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(min-width:760px){.kpis{grid-template-columns:repeat(4,1fr)}}
+  .kpi{background:var(--card);border-radius:24px;box-shadow:var(--shadow);padding:18px}
+  .kpi .k{font-size:13.5px;color:var(--muted);font-weight:600}
+  .kpi .v{font-size:26px;font-weight:800;letter-spacing:-.01em;margin-top:3px}
+  .kpi .d{font-size:13.5px;margin-top:2px}
+  .pos{color:var(--green)} .neg{color:var(--red)} .neu{color:var(--muted)}
+
+  /* Balken (Allokation) */
+  .bar-row{margin:12px 0}
+  .bar-row .bar-head{display:flex;justify-content:space-between;gap:12px;font-size:15px}
+  .bar-row .bar-head b{font-weight:700}
+  .bar-track{height:10px;background:var(--surface2);border-radius:999px;overflow:hidden;margin-top:6px}
+  .bar-fill{height:100%;border-radius:999px;background:var(--fill)}
+
+  /* Leerer Zustand */
+  .empty{border:2px dashed var(--empty-line);border-radius:24px;padding:26px 20px;text-align:center;background:var(--field)}
+  .empty .t{font-size:19px;font-weight:800;margin-bottom:6px}
+  .empty p{color:var(--muted);margin:0 auto 16px;max-width:48ch}
+
+  /* Positionen */
+  .pos-card{display:flex;flex-direction:column;gap:10px}
+  .pos-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  .pos-name{font-size:19px;font-weight:800;letter-spacing:-.01em;line-height:1.2}
+  .pill{display:inline-block;border-radius:999px;padding:4px 11px;font-size:12.5px;font-weight:700;background:var(--surface2);color:var(--label);white-space:nowrap}
+  .pill.blue{background:var(--accent-bg);color:var(--blue)}
+  .pill.green{background:var(--green-bg);color:var(--green)}
+  .pos-value{font-size:28px;font-weight:800;letter-spacing:-.01em}
+  .pos-meta{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;font-size:14.5px}
+  .pos-meta .k{color:var(--muted);display:block;font-size:12.5px;font-weight:600}
+  .pos-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+
+  /* Formulare */
+  .form-grid{display:grid;grid-template-columns:1fr;gap:12px}
+  @media(min-width:640px){.form-grid{grid-template-columns:1fr 1fr}.form-grid .full{grid-column:1/-1}}
+  label.field{display:block}
+  label.field .fl{font-size:13.5px;font-weight:700;color:var(--label);display:block;margin-bottom:6px}
+  .input{width:100%;border:1.5px solid var(--line);border-radius:16px;padding:11px 14px;background:var(--field);min-height:48px}
+  .input:focus{border-color:var(--blue);background:var(--card);outline:none}
+  .form-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+  .hidden{display:none !important}
+
+  /* Checkliste */
+  .check-list{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+  .check-list label{display:flex;gap:12px;align-items:flex-start;background:var(--soft);border-radius:18px;padding:14px 16px;cursor:pointer;min-height:52px}
+  .check-list input[type="checkbox"]{width:22px;height:22px;margin-top:1px;accent-color:var(--blue);flex:none}
+  .check-list .done{text-decoration:line-through;color:var(--muted)}
+
+  /* Historie / Listen */
+  .list{list-style:none;margin:0;padding:0}
+  .list li{display:flex;justify-content:space-between;gap:14px;padding:13px 2px;border-bottom:1px solid var(--line);align-items:flex-start}
+  .list li:last-child{border-bottom:none}
+  .list .lt{font-weight:700}
+  .list .lv{font-weight:800;white-space:nowrap}
+  .icon-btn{border:none;background:var(--surface2);color:var(--ink);border-radius:999px;width:38px;height:38px;min-height:38px;font-size:16px;line-height:1;flex:none}
+
+  /* Anleitung */
+  .steps{margin:8px 0 0;padding-left:22px;color:var(--ink)}
+  .steps li{margin-bottom:10px}
+  .steps li span{color:var(--muted)}
+  code{background:var(--surface2);border-radius:8px;padding:2px 8px;font-size:14px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+
+  .danger-zone{border:2px solid var(--red-line)}
+  .msg{border-radius:16px;padding:12px 16px;font-size:15px;margin-top:12px}
+  .msg.ok{background:var(--green-bg);color:var(--green);font-weight:600}
+  .msg.warn{background:var(--amber-bg);color:var(--amber);font-weight:600}
+
+  /* Ansichten */
+  .view{display:none}
+  .view.active{display:block}
+  .view-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin:4px 2px 16px}
+  .view-head h2{font-size:26px;margin:0;font-weight:800;letter-spacing:-.01em}
+  .view-head p{margin:2px 0 0;color:var(--muted)}
+
+  /* Schwebende Pillen-Navigation */
+  .bottomnav{
+    position:fixed;left:50%;transform:translateX(-50%);
+    bottom:calc(14px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    z-index:50;background:var(--nav-bg);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border:1px solid var(--line);border-radius:999px;box-shadow:var(--nav-shadow);
+    display:flex;gap:4px;padding:6px;max-width:calc(100vw - 20px);
+  }
+  .navbtn{border:none;background:transparent;border-radius:999px;padding:10px 16px;font-weight:700;font-size:15px;color:var(--label);min-height:46px;white-space:nowrap}
+  .navbtn.active{background:var(--primary);color:var(--on-primary)}
+  /* Zweiter Fortschrittsbalken auf weissen Karten (vorher Inline-Stil) */
+  .progress.plain{background:var(--surface2);margin-top:12px}
+  .progress.plain > div{background:var(--fill)}
+  /* Design-Umschalter */
+  .seg{display:flex;flex-wrap:wrap;gap:4px;background:var(--surface2);border-radius:24px;padding:4px;margin-top:6px}
+  .seg button{flex:1 1 0;min-width:0;border:none;background:transparent;border-radius:999px;padding:10px 12px;font-weight:700;font-size:15px;color:var(--label);min-height:44px;white-space:nowrap}
+  .seg button[aria-checked="true"]{background:var(--primary);color:var(--on-primary)}
+  .seg button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+  @media(max-width:420px){.seg button{flex:1 1 40%}}
+  @media(max-width:560px){
+    .bottomnav{left:10px;right:10px;transform:none;width:auto}
+    .navbtn{flex:1 1 0;padding:10px 4px;font-size:13.5px;text-align:center}
+  }
+
+  footer{margin:26px 2px 0;color:var(--muted2);font-size:13.5px;max-width:70ch}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="tophead">
+    <span class="variant-badge"><i></i> Exportierbare Variante · eigene Kopie</span>
+    <h1>Depot-Cockpit</h1>
+    <p>Diese Variante gehört nur dir: Sie startet leer, speichert alles ausschließlich in diesem Browser und lässt sich als eine einzige HTML-Datei herunterladen – zum Weiterbearbeiten mit Claude und zum Veröffentlichen auf GitHub. Deine bisherige Version bleibt unverändert bestehen.</p>
+  </header>
+
+  <!-- ============ DASHBOARD ============ -->
+  <section class="view active" id="view-dashboard">
+    <div class="hero">
+      <div class="label" id="heroDepotName">Mein Depot</div>
+      <div class="big" id="heroValue">0,00&nbsp;€</div>
+      <p class="sub" id="heroSub">Noch keine Positionen angelegt. Sobald du im Portfolio deine erste Position einträgst, erscheinen hier Bestand, Zielerreichung und deine nächste Aktion.</p>
+      <div class="glass-grid">
+        <div class="glass"><div class="k">Zielerreichung</div><div class="v" id="glassGoal">–</div></div>
+        <div class="glass"><div class="k">Positionen</div><div class="v" id="glassCount">0</div></div>
+        <div class="glass"><div class="k">Sparrate / Monat</div><div class="v" id="glassRate">0&nbsp;€</div></div>
+      </div>
+      <div class="progress" aria-hidden="true"><div id="heroProgress" style="width:0%"></div></div>
+    </div>
+
+    <div class="grid two">
+      <div class="card next-action">
+        <h2>Was ist jetzt zu tun?</h2>
+        <p id="nextActionText">Lege deine erste Position an. Danach zeigt dir diese Karte immer nur den einen nächsten sinnvollen Schritt – statt vieler Warnungen gleichzeitig.</p>
+        <div class="cta-row">
+          <button class="btn primary" id="nextActionBtn" type="button">Erste Position anlegen</button>
+          <button class="btn ghost" type="button" data-goto="sparplan">Zum Sparplan</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Sparplan-Status</h2>
+        <p id="dashRoutineText">Für diesen Monat ist noch nichts abgehakt.</p>
+        <div class="progress plain"><div id="dashRoutineBar" style="width:0%"></div></div>
+        <p class="small" id="dashRoutineCount" style="margin-top:10px">0 von 5 Schritten erledigt</p>
+      </div>
+    </div>
+
+    <div class="grid" style="margin-top:16px">
+      <div class="kpis">
+        <div class="kpi"><div class="k">Depotwert</div><div class="v" id="kpiValue">0,00&nbsp;€</div><div class="d neu">Summe aller Positionen</div></div>
+        <div class="kpi"><div class="k">Eingesetzt</div><div class="v" id="kpiCost">0,00&nbsp;€</div><div class="d neu">Anteile × Kaufkurs</div></div>
+        <div class="kpi"><div class="k">Gewinn / Verlust</div><div class="v" id="kpiGain">0,00&nbsp;€</div><div class="d neu" id="kpiGainPct">Noch keine Daten</div></div>
+        <div class="kpi"><div class="k">Zielbetrag</div><div class="v" id="kpiGoal">–</div><div class="d neu">In den Einstellungen festlegen</div></div>
+      </div>
+    </div>
+
+    <div class="grid two">
+      <div class="card">
+        <h2>Verteilung</h2>
+        <p>Anteil jeder Position am Depotwert. Hilft dir zu sehen, ob ein Wert zu groß oder zu klein geworden ist.</p>
+        <div id="allocBox"><p class="small">Noch keine Positionen – die Verteilung erscheint, sobald du eine anlegst.</p></div>
+      </div>
+      <div class="card">
+        <h2>Letzte Käufe</h2>
+        <p>Deine neuesten Einträge aus der Kaufhistorie im Sparplan.</p>
+        <div id="dashHistoryBox"><p class="small">Noch keine Käufe eingetragen.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PORTFOLIO ============ -->
+  <section class="view" id="view-portfolio">
+    <div class="view-head">
+      <div>
+        <h2>Portfolio</h2>
+        <p>Positionen anlegen, Kurse pflegen, Werte im Blick behalten.</p>
+      </div>
+      <button class="btn primary" id="addPosBtn" type="button">+ Position hinzufügen</button>
+    </div>
+
+    <div class="card hidden" id="posFormCard" style="margin-bottom:16px">
+      <h2 id="posFormTitle">Position anlegen</h2>
+      <p>Alle Angaben bleiben nur in diesem Browser gespeichert. ISIN/WKN ist optional.</p>
+      <form id="posForm">
+        <div class="form-grid">
+          <label class="field full"><span class="fl">Name *</span><input class="input" id="fName" required maxlength="80" placeholder="z. B. Welt-ETF, Tagesgeld, Einzelaktie" /></label>
+          <label class="field"><span class="fl">ISIN / WKN (optional)</span><input class="input" id="fIsin" maxlength="20" placeholder="z. B. IE00…" /></label>
+          <label class="field"><span class="fl">Typ</span>
+            <select class="input" id="fType">
+              <option>ETF</option><option>Aktie</option><option>Anleihe</option><option>Fonds</option><option>Cash</option><option>Sonstiges</option>
+            </select>
+          </label>
+          <label class="field"><span class="fl">Anteile / Stück</span><input class="input" id="fShares" type="number" step="0.0001" min="0" inputmode="decimal" placeholder="0" /></label>
+          <label class="field"><span class="fl">Aktueller Kurs (€)</span><input class="input" id="fPrice" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0,00" /></label>
+          <label class="field"><span class="fl">Kaufkurs (€)</span><input class="input" id="fBuy" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0,00" /></label>
+          <label class="field"><span class="fl">Monatliche Sparrate (€)</span><input class="input" id="fRate" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0,00" /></label>
+          <label class="field"><span class="fl">Zielanteil (%)</span><input class="input" id="fTarget" type="number" step="0.1" min="0" max="100" inputmode="decimal" placeholder="z. B. 70" /></label>
+        </div>
+        <div class="form-actions">
+          <button class="btn blue" type="submit" id="posSaveBtn">Position speichern</button>
+          <button class="btn ghost" type="button" id="posCancelBtn">Abbrechen</button>
+        </div>
+        <div class="msg warn hidden" id="posFormMsg"></div>
+      </form>
+    </div>
+
+    <div id="posEmpty" class="empty">
+      <div class="t">Noch keine Positionen</div>
+      <p>Trage deine erste Position ein – zum Beispiel einen ETF, eine Aktie oder dein Tagesgeld. Beträge aus fremden Vorlagen werden hier bewusst nicht übernommen.</p>
+      <button class="btn primary" type="button" id="emptyAddBtn">Erste Position anlegen</button>
+    </div>
+    <div class="grid two" id="posGrid" style="margin-top:0"></div>
+  </section>
+
+  <!-- ============ SPARPLAN ============ -->
+  <section class="view" id="view-sparplan">
+    <div class="view-head">
+      <div>
+        <h2>Sparplan</h2>
+        <p>Monatliche Routine, geplante Ausführungen und deine Kaufhistorie.</p>
+      </div>
+    </div>
+
+    <div class="hero" style="margin-bottom:16px">
+      <div class="label" id="planMonthLabel">Sparplan</div>
+      <div class="big" id="planTotal">0,00&nbsp;€ <span style="font-size:20px;font-weight:600;opacity:.85">/ Monat</span></div>
+      <p class="sub">Die Gesamtrate ergibt sich aus den Sparraten deiner Positionen. Ändern kannst du sie direkt bei der jeweiligen Position im Portfolio.</p>
+      <div class="glass-grid">
+        <div class="glass"><div class="k">Aktive Sparpläne</div><div class="v" id="planActive">0</div></div>
+        <div class="glass"><div class="k">Routine erledigt</div><div class="v" id="planRoutine">0 / 5</div></div>
+        <div class="glass"><div class="k">Käufe gesamt</div><div class="v" id="planBought">0,00&nbsp;€</div></div>
+      </div>
+    </div>
+
+    <div class="grid two">
+      <div class="card">
+        <h2>Routine-Checkliste</h2>
+        <p>Einmal im Monat durchgehen und abhaken. Die Häkchen werden lokal gespeichert und jeden Monat neu begonnen.</p>
+        <ul class="check-list" id="checkList"></ul>
+        <div class="form-actions">
+          <button class="btn ghost small" type="button" id="resetChecksBtn">Häkchen zurücksetzen</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Geplante Ausführungen</h2>
+        <p>Alle Positionen mit einer monatlichen Sparrate über 0&nbsp;€.</p>
+        <div id="planListBox"><p class="small">Noch keine Sparraten hinterlegt. Lege im Portfolio bei einer Position eine monatliche Sparrate fest.</p></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h2>Kaufhistorie</h2>
+      <p>Halte fest, was du tatsächlich gekauft hast – unabhängig vom Sparplan.</p>
+      <form id="histForm">
+        <div class="form-grid">
+          <label class="field"><span class="fl">Datum</span><input class="input" id="hDate" type="date" /></label>
+          <label class="field"><span class="fl">Bezeichnung *</span><input class="input" id="hName" required maxlength="80" placeholder="z. B. Sparplan Welt-ETF" /></label>
+          <label class="field"><span class="fl">Betrag (€) *</span><input class="input" id="hAmount" type="number" step="0.01" min="0" required inputmode="decimal" placeholder="0,00" /></label>
+        </div>
+        <div class="form-actions">
+          <button class="btn blue" type="submit">Kauf eintragen</button>
+        </div>
+      </form>
+      <div id="histBox" style="margin-top:10px"><p class="small">Noch keine Käufe eingetragen.</p></div>
+    </div>
+  </section>
+
+  <!-- ============ EINSTELLUNGEN ============ -->
+  <section class="view" id="view-settings">
+    <div class="view-head">
+      <div>
+        <h2>Einstellungen</h2>
+        <p>Ziele, Export für Claude &amp; GitHub, Backup und Gefahrenzone – klar getrennt.</p>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px">
+      <h2>Erscheinungsbild</h2>
+      <p>Ändert nur die Optik – deine Daten bleiben unverändert. Die Wahl wird in diesem Browser gespeichert.</p>
+      <div class="seg" role="radiogroup" aria-label="Erscheinungsbild" id="designSeg">
+        <button type="button" role="radio" data-design="cockpit">Cockpit</button>
+        <button type="button" role="radio" data-design="zc-dark">ZC Dunkel</button>
+        <button type="button" role="radio" data-design="zc-light">ZC Hell</button>
+        <button type="button" role="radio" data-design="auto">Auto</button>
+      </div>
+      <p class="small" id="designHint" style="margin-top:10px"></p>
+    </div>
+
+    <div class="grid two">
+      <div class="card">
+        <h2>Depot &amp; Ziele</h2>
+        <p>Diese Werte steuern die Zielerreichung auf dem Dashboard.</p>
+        <form id="settingsForm">
+          <div class="form-grid">
+            <label class="field full"><span class="fl">Depotname</span><input class="input" id="sDepotName" maxlength="60" placeholder="Mein Depot" /></label>
+            <label class="field"><span class="fl">Zielbetrag (€)</span><input class="input" id="sGoal" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0,00" /></label>
+            <label class="field"><span class="fl">Wunsch-Sparrate / Monat (€)</span><input class="input" id="sWishRate" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0,00" /></label>
+            <label class="field"><span class="fl">Freistellungsbetrag (€ / Jahr)</span><input class="input" id="sAllowance" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0,00" /></label>
+            <label class="field"><span class="fl">Steuersatz auf Gewinne (%)</span><input class="input" id="sTax" type="number" step="0.1" min="0" max="100" inputmode="decimal" placeholder="z. B. 26,4" /></label>
+          </div>
+          <div class="form-actions">
+            <button class="btn blue" type="submit">Einstellungen speichern</button>
+          </div>
+          <div class="msg ok hidden" id="settingsMsg">Gespeichert – die Werte sind ab sofort auf dem Dashboard aktiv.</div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Export &amp; Backup</h2>
+        <p>Die HTML-Datei ist diese Seite selbst – komplett eigenständig, ohne externe Abhängigkeiten. Das JSON-Backup sichert deine eingetragenen Daten.</p>
+        <div class="form-actions" style="margin-top:4px">
+          <button class="btn primary" type="button" id="exportHtmlBtn">HTML-Datei herunterladen</button>
+          <button class="btn ghost" type="button" id="exportJsonBtn">Backup als JSON</button>
+          <button class="btn ghost" type="button" id="exportCsvBtn">Positionen als CSV</button>
+          <label class="btn ghost" for="importFile" style="margin:0">Backup importieren</label>
+          <input type="file" id="importFile" accept="application/json,.json" class="hidden" />
+        </div>
+        <div class="msg ok hidden" id="exportMsg"></div>
+        <div class="msg warn hidden" id="importMsg"></div>
+        <p class="small" style="margin-top:14px" id="storageInfo">Gespeichert wird lokal im Browser (localStorage). Auf GitHub Pages bleibt das genauso: Deine Daten liegen nie auf einem Server, sondern nur auf dem Gerät, auf dem du die Seite öffnest.</p>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h2>So geht es mit Claude &amp; GitHub weiter</h2>
+      <p>Deine bisherige Version bleibt unverändert – du arbeitest nur mit dieser Kopie weiter.</p>
+      <ol class="steps">
+        <li><b>HTML herunterladen:</b> <span>Oben auf „HTML-Datei herunterladen“ tippen. Du erhältst eine einzige Datei – das ist deine exportierbare Variante.</span></li>
+        <li><b>Mit Claude bearbeiten:</b> <span>Die Datei in einem neuen Claude-Projekt hochladen und beschreiben, was sich ändern soll. Claude gibt dir eine überarbeitete Datei zurück.</span></li>
+        <li><b>Neues GitHub-Repository anlegen:</b> <span>Auf github.com ein neues Repository erstellen (z. B. <code>rg-4-0-variante</code>) – getrennt von deinem bisherigen Projekt, damit nichts überschrieben wird.</span></li>
+        <li><b>Datei hochladen:</b> <span>Die Datei als <code>index.html</code> ins neue Repository laden („Add file → Upload files“).</span></li>
+        <li><b>GitHub Pages aktivieren:</b> <span>Im Repository unter <code>Settings → Pages</code> als Quelle den Haupt-Branch wählen. Nach kurzer Zeit ist die Seite unter <code>dein-name.github.io/rg-4-0-variante</code> erreichbar.</span></li>
+        <li><b>Später aktualisieren:</b> <span>Überarbeitete Datei einfach erneut als <code>index.html</code> hochladen und die alte ersetzen – nur in diesem neuen Repository.</span></li>
+      </ol>
+      <p class="small" style="margin-top:12px">Wichtig: Weil die Daten nur im Browser des jeweiligen Geräts liegen, vor einem Gerätewechsel ein JSON-Backup exportieren und auf dem neuen Gerät wieder importieren.</p>
+    </div>
+
+    <div class="card danger-zone" style="margin-top:16px">
+      <h2 style="color:var(--red)">Gefahrenzone</h2>
+      <p>Hier löschst du unwiderruflich alle Positionen, Käufe, Häkchen und Einstellungen dieser Variante aus diesem Browser. Lade vorher ein JSON-Backup herunter, wenn du die Daten noch brauchst.</p>
+      <div class="form-actions">
+        <button class="btn danger" type="button" id="wipeBtn">Alle lokalen Daten löschen</button>
+      </div>
+      <div class="msg ok hidden" id="wipeMsg">Alle Daten wurden gelöscht. Die Variante startet wieder leer.</div>
+    </div>
+  </section>
+
+  <footer>RG 4.0 – exportierbare Variante · Design-Umschalter · Eine einzelne HTML-Datei ohne externe Abhängigkeiten · Keine Anlageberatung – alle Angaben pflegst du selbst.</footer>
+</div>
+
+<nav class="bottomnav" aria-label="Hauptnavigation">
+  <button class="navbtn active" type="button" data-goto="dashboard">Dashboard</button>
+  <button class="navbtn" type="button" data-goto="portfolio">Portfolio</button>
+  <button class="navbtn" type="button" data-goto="sparplan">Sparplan</button>
+  <button class="navbtn" type="button" data-goto="settings">Einstellungen</button>
+</nav>
+
+<script>
+(function(){
+  "use strict";
+  /* Unveraenderte Seite als Export-Vorlage sichern, BEVOR gerendert wird.
+     Vorher exportierte outerHTML die gerenderte Seite – mit deinen Positionen, Betraegen
+     und dem gewaehlten Design im Quelltext. Jetzt enthaelt die HTML-Datei keine Depotdaten. */
+  var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
+  var KEY = "rg4_export_variante_v1";
+  var CHECK_DEFS = [
+    {id:"deckung", label:"Kontostand & Deckung für die Sparpläne geprüft"},
+    {id:"betraege", label:"Sparplan-Beträge und Raten kontrolliert"},
+    {id:"kurse", label:"Aktuelle Kurse aller Positionen aktualisiert"},
+    {id:"rebalancing", label:"Verteilung geprüft – weicht eine Position stark vom Zielanteil ab?"},
+    {id:"historie", label:"Ausgeführte Käufe in der Historie eingetragen"}
+  ];
+
+  function monthKey(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"); }
+  function defaultState(){
+    return {
+      positions: [],
+      history: [],
+      settings: { depotName:"", goal:0, wishRate:0, allowance:0, tax:0, design:"cockpit" },
+      checks: {},
+      checksMonth: monthKey(new Date())
+    };
+  }
+  function load(){
+    try{
+      var raw = localStorage.getItem(KEY);
+      if(!raw) return defaultState();
+      var s = JSON.parse(raw);
+      var d = defaultState();
+      if(Array.isArray(s.positions)) d.positions = s.positions;
+      if(Array.isArray(s.history)) d.history = s.history;
+      if(s.settings) d.settings = Object.assign(d.settings, s.settings);
+      if(s.checks) d.checks = s.checks;
+      if(s.checksMonth) d.checksMonth = s.checksMonth;
+      if(d.checksMonth !== monthKey(new Date())){ d.checks = {}; d.checksMonth = monthKey(new Date()); }
+      return d;
+    }catch(e){ return defaultState(); }
+  }
+  var state = load();
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+
+  var fmt = new Intl.NumberFormat("de-DE",{style:"currency",currency:"EUR"});
+  var fmtNum = new Intl.NumberFormat("de-DE",{maximumFractionDigits:4});
+  function eur(v){ return fmt.format(Number(v)||0); }
+  function num(id){ var el=document.getElementById(id); var v=parseFloat(String(el.value).replace(",",".")); return isNaN(v)?0:v; }
+  function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+  function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+
+  function totals(){
+    var value=0, cost=0, rate=0;
+    state.positions.forEach(function(p){
+      value += (Number(p.shares)||0)*(Number(p.price)||0);
+      cost  += (Number(p.shares)||0)*(Number(p.buy)||0);
+      rate  += (Number(p.rate)||0);
+    });
+    return {value:value, cost:cost, rate:rate, gain:value-cost};
+  }
+
+  /* ---------- Navigation ---------- */
+  function goto(view){
+    ["dashboard","portfolio","sparplan","settings"].forEach(function(v){
+      document.getElementById("view-"+v).classList.toggle("active", v===view);
+    });
+    document.querySelectorAll(".navbtn").forEach(function(b){
+      b.classList.toggle("active", b.getAttribute("data-goto")===view);
+    });
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+  document.querySelectorAll("[data-goto]").forEach(function(el){
+    el.addEventListener("click", function(){ goto(el.getAttribute("data-goto")); });
+  });
+
+  /* ---------- Rendern ---------- */
+  function render(){
+    var t = totals();
+    var goal = Number(state.settings.goal)||0;
+    var goalPct = goal>0 ? Math.min(100, t.value/goal*100) : null;
+
+    document.getElementById("heroDepotName").textContent = state.settings.depotName || "Mein Depot";
+    document.getElementById("heroValue").textContent = eur(t.value);
+    document.getElementById("heroSub").textContent = state.positions.length===0
+      ? "Noch keine Positionen angelegt. Sobald du im Portfolio deine erste Position einträgst, erscheinen hier Bestand, Zielerreichung und deine nächste Aktion."
+      : (goal>0 ? ("Ziel: "+eur(goal)+" · noch "+eur(Math.max(0,goal-t.value))+" bis zum Ziel.") : "Lege in den Einstellungen einen Zielbetrag fest, um deine Zielerreichung hier zu sehen.");
+    document.getElementById("glassGoal").textContent = goalPct===null ? "–" : goalPct.toFixed(1).replace(".",",")+" %";
+    document.getElementById("glassCount").textContent = String(state.positions.length);
+    document.getElementById("glassRate").textContent = eur(t.rate);
+    document.getElementById("heroProgress").style.width = (goalPct===null?0:goalPct)+"%";
+
+    /* Nächste Aktion */
+    var naText, naBtn, naView;
+    var doneChecks = CHECK_DEFS.filter(function(c){ return state.checks[c.id]; }).length;
+    if(state.positions.length===0){ naText="Lege deine erste Position an. Danach zeigt dir diese Karte immer nur den einen nächsten sinnvollen Schritt – statt vieler Warnungen gleichzeitig."; naBtn="Erste Position anlegen"; naView="portfolio"; }
+    else if(goal<=0){ naText="Dein Depot steht. Als Nächstes: Lege in den Einstellungen einen Zielbetrag fest, damit du deine Zielerreichung auf einen Blick siehst."; naBtn="Zielbetrag festlegen"; naView="settings"; }
+    else if(doneChecks < CHECK_DEFS.length){ naText="Deine monatliche Sparplan-Routine ist noch nicht vollständig: "+doneChecks+" von "+CHECK_DEFS.length+" Schritten sind erledigt. Arbeite die restlichen Punkte in Ruhe ab."; naBtn="Routine fortsetzen"; naView="sparplan"; }
+    else { naText="Alles erledigt: Positionen gepflegt, Ziel gesetzt und die Routine für diesen Monat ist vollständig. Diesen Monat ist nichts weiter zu tun."; naBtn="Portfolio ansehen"; naView="portfolio"; }
+    document.getElementById("nextActionText").textContent = naText;
+    var nab = document.getElementById("nextActionBtn");
+    nab.textContent = naBtn;
+    nab.onclick = function(){ if(naView==="portfolio" && state.positions.length===0){ goto("portfolio"); openForm(); } else { goto(naView); } };
+
+    /* Routine-Karte Dashboard */
+    document.getElementById("dashRoutineText").textContent = doneChecks===0 ? "Für diesen Monat ist noch nichts abgehakt." : (doneChecks===CHECK_DEFS.length ? "Routine für diesen Monat vollständig erledigt." : "Du bist dran: "+doneChecks+" von "+CHECK_DEFS.length+" Schritten erledigt.");
+    document.getElementById("dashRoutineBar").style.width = (doneChecks/CHECK_DEFS.length*100)+"%";
+    document.getElementById("dashRoutineCount").textContent = doneChecks+" von "+CHECK_DEFS.length+" Schritten erledigt";
+
+    /* KPIs */
+    document.getElementById("kpiValue").textContent = eur(t.value);
+    document.getElementById("kpiCost").textContent = eur(t.cost);
+    var gainEl = document.getElementById("kpiGain");
+    gainEl.textContent = (t.gain>0?"+":"")+eur(t.gain);
+    gainEl.style.color = state.positions.length===0 ? "" : (t.gain>=0 ? "var(--green)" : "var(--red)");
+    var gp = document.getElementById("kpiGainPct");
+    if(t.cost>0){ var pct = t.gain/t.cost*100; gp.textContent = (pct>=0?"+":"")+pct.toFixed(1).replace(".",",")+" % gegenüber dem Kaufwert"; gp.className = "d "+(pct>=0?"pos":"neg"); }
+    else { gp.textContent = "Noch keine Daten"; gp.className="d neu"; }
+    document.getElementById("kpiGoal").textContent = goal>0 ? eur(goal) : "–";
+
+    /* Verteilung */
+    var alloc = document.getElementById("allocBox");
+    if(state.positions.length===0 || t.value<=0){
+      alloc.innerHTML = '<p class="small">Noch keine Positionen – die Verteilung erscheint, sobald du eine anlegst.</p>';
+    } else {
+      alloc.innerHTML = state.positions.map(function(p){
+        var v=(Number(p.shares)||0)*(Number(p.price)||0); var pct=v/t.value*100;
+        var target = Number(p.target)||0;
+        var hint = target>0 ? ' · Ziel '+String(target).replace(".",",")+' %' : '';
+        return '<div class="bar-row"><div class="bar-head"><b>'+esc(p.name)+'</b><span>'+pct.toFixed(1).replace(".",",")+' %'+hint+'</span></div><div class="bar-track"><div class="bar-fill" style="width:'+Math.max(2,pct)+'%"></div></div></div>';
+      }).join("");
+    }
+
+    /* Letzte Käufe (Dashboard) */
+    var dh = document.getElementById("dashHistoryBox");
+    if(state.history.length===0){ dh.innerHTML = '<p class="small">Noch keine Käufe eingetragen.</p>'; }
+    else {
+      dh.innerHTML = '<ul class="list">'+state.history.slice(0,4).map(function(h){
+        return '<li><div><div class="lt">'+esc(h.name)+'</div><div class="tiny">'+esc(h.date||"")+'</div></div><div class="lv">'+eur(h.amount)+'</div></li>';
+      }).join("")+'</ul>';
+    }
+
+    renderPositions(t);
+    renderPlan(t, doneChecks);
+    renderHistory();
+  }
+
+  function renderPositions(t){
+    var grid = document.getElementById("posGrid");
+    var empty = document.getElementById("posEmpty");
+    empty.classList.toggle("hidden", state.positions.length>0);
+    grid.innerHTML = state.positions.map(function(p){
+      var v=(Number(p.shares)||0)*(Number(p.price)||0);
+      var c=(Number(p.shares)||0)*(Number(p.buy)||0);
+      var g=v-c; var pct = c>0 ? (g/c*100) : null;
+      var share = t.value>0 ? (v/t.value*100) : 0;
+      return '<article class="card pos-card">'
+        +'<div class="pos-top"><div class="pos-name">'+esc(p.name)+'</div><span class="pill blue">'+esc(p.type||"Sonstiges")+'</span></div>'
+        +(p.isin?'<div class="tiny">'+esc(p.isin)+'</div>':'')
+        +'<div class="pos-value">'+eur(v)+'</div>'
+        +'<div class="pos-meta">'
+        +'<div><span class="k">Anteile</span>'+fmtNum.format(Number(p.shares)||0)+'</div>'
+        +'<div><span class="k">Aktueller Kurs</span>'+eur(p.price)+'</div>'
+        +'<div><span class="k">Kaufkurs</span>'+eur(p.buy)+'</div>'
+        +'<div><span class="k">Gewinn / Verlust</span><span class="'+(g>=0?"pos":"neg")+'">'+(g>0?"+":"")+eur(g)+(pct!==null?' ('+pct.toFixed(1).replace(".",",")+' %)':'')+'</span></div>'
+        +'<div><span class="k">Sparrate / Monat</span>'+eur(p.rate)+'</div>'
+        +'<div><span class="k">Anteil am Depot</span>'+share.toFixed(1).replace(".",",")+' %'+(Number(p.target)>0?' · Ziel '+String(p.target).replace(".",",")+' %':'')+'</div>'
+        +'</div>'
+        +'<div class="pos-actions"><button class="btn ghost small" type="button" data-edit="'+p.id+'">Bearbeiten</button>'
+        +'<button class="btn danger small" type="button" data-del="'+p.id+'">Löschen</button></div>'
+        +'</article>';
+    }).join("");
+    grid.querySelectorAll("[data-edit]").forEach(function(b){ b.addEventListener("click", function(){ startEdit(b.getAttribute("data-edit")); }); });
+    grid.querySelectorAll("[data-del]").forEach(function(b){
+      b.addEventListener("click", function(){
+        if(b.getAttribute("data-confirm")==="1"){
+          state.positions = state.positions.filter(function(p){ return p.id!==b.getAttribute("data-del"); });
+          save(); render();
+        } else {
+          b.setAttribute("data-confirm","1"); b.textContent="Wirklich löschen?";
+          setTimeout(function(){ b.removeAttribute("data-confirm"); b.textContent="Löschen"; }, 3500);
+        }
+      });
+    });
+  }
+
+  function renderPlan(t, doneChecks){
+    var now = new Date();
+    var monthName = now.toLocaleDateString("de-DE",{month:"long", year:"numeric"});
+    document.getElementById("planMonthLabel").textContent = "Sparplan · "+monthName;
+    document.getElementById("planTotal").innerHTML = eur(t.rate)+' <span style="font-size:20px;font-weight:600;opacity:.85">/ Monat</span>';
+    var active = state.positions.filter(function(p){ return (Number(p.rate)||0)>0; });
+    document.getElementById("planActive").textContent = String(active.length);
+    document.getElementById("planRoutine").textContent = doneChecks+" / "+CHECK_DEFS.length;
+    var bought = state.history.reduce(function(s,h){ return s+(Number(h.amount)||0); },0);
+    document.getElementById("planBought").textContent = eur(bought);
+
+    var cl = document.getElementById("checkList");
+    cl.innerHTML = "";
+    CHECK_DEFS.forEach(function(c){
+      var li=document.createElement("li");
+      var lab=document.createElement("label");
+      var cb=document.createElement("input"); cb.type="checkbox"; cb.checked=!!state.checks[c.id];
+      cb.addEventListener("change", function(){ state.checks[c.id]=cb.checked; save(); render(); });
+      var span=document.createElement("span"); span.textContent=c.label; if(cb.checked) span.className="done";
+      lab.appendChild(cb); lab.appendChild(span); li.appendChild(lab); cl.appendChild(li);
+    });
+
+    var box=document.getElementById("planListBox");
+    if(active.length===0){ box.innerHTML='<p class="small">Noch keine Sparraten hinterlegt. Lege im Portfolio bei einer Position eine monatliche Sparrate fest.</p>'; }
+    else {
+      box.innerHTML='<ul class="list">'+active.map(function(p){
+        return '<li><div><div class="lt">'+esc(p.name)+'</div><div class="tiny">'+esc(p.type||"")+'</div></div><div class="lv">'+eur(p.rate)+'</div></li>';
+      }).join("")+'</ul>';
+    }
+  }
+
+  function renderHistory(){
+    var box=document.getElementById("histBox");
+    if(state.history.length===0){ box.innerHTML='<p class="small">Noch keine Käufe eingetragen.</p>'; return; }
+    box.innerHTML='<ul class="list">'+state.history.map(function(h){
+      return '<li><div><div class="lt">'+esc(h.name)+'</div><div class="tiny">'+esc(h.date||"")+'</div></div><div style="display:flex;align-items:center;gap:10px"><span class="lv">'+eur(h.amount)+'</span><button class="icon-btn" type="button" data-hdel="'+h.id+'" aria-label="Eintrag löschen">×</button></div></li>';
+    }).join("")+'</ul>';
+    box.querySelectorAll("[data-hdel]").forEach(function(b){
+      b.addEventListener("click", function(){
+        state.history = state.history.filter(function(h){ return h.id!==b.getAttribute("data-hdel"); });
+        save(); render();
+      });
+    });
+  }
+
+  /* ---------- Positions-Formular ---------- */
+  var editingId = null;
+  function openForm(){
+    document.getElementById("posFormCard").classList.remove("hidden");
+    document.getElementById("fName").focus();
+  }
+  function closeForm(){
+    document.getElementById("posFormCard").classList.add("hidden");
+    document.getElementById("posForm").reset();
+    document.getElementById("posFormMsg").classList.add("hidden");
+    editingId=null;
+    document.getElementById("posFormTitle").textContent="Position anlegen";
+    document.getElementById("posSaveBtn").textContent="Position speichern";
+  }
+  function startEdit(id){
+    var p = state.positions.filter(function(x){ return x.id===id; })[0];
+    if(!p) return;
+    editingId=id;
+    document.getElementById("fName").value=p.name||"";
+    document.getElementById("fIsin").value=p.isin||"";
+    document.getElementById("fType").value=p.type||"ETF";
+    document.getElementById("fShares").value=p.shares||"";
+    document.getElementById("fPrice").value=p.price||"";
+    document.getElementById("fBuy").value=p.buy||"";
+    document.getElementById("fRate").value=p.rate||"";
+    document.getElementById("fTarget").value=p.target||"";
+    document.getElementById("posFormTitle").textContent="Position bearbeiten";
+    document.getElementById("posSaveBtn").textContent="Änderungen speichern";
+    goto("portfolio"); openForm();
+  }
+  document.getElementById("addPosBtn").addEventListener("click", function(){ closeForm(); openForm(); });
+  document.getElementById("emptyAddBtn").addEventListener("click", function(){ closeForm(); openForm(); });
+  document.getElementById("posCancelBtn").addEventListener("click", closeForm);
+  document.getElementById("posForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var name=document.getElementById("fName").value.trim();
+    var msg=document.getElementById("posFormMsg");
+    if(!name){ msg.textContent="Bitte einen Namen eintragen."; msg.classList.remove("hidden"); return; }
+    var data={
+      name:name,
+      isin:document.getElementById("fIsin").value.trim(),
+      type:document.getElementById("fType").value,
+      shares:num("fShares"), price:num("fPrice"), buy:num("fBuy"), rate:num("fRate"), target:num("fTarget")
+    };
+    if(editingId){
+      state.positions = state.positions.map(function(p){ return p.id===editingId ? Object.assign({}, p, data) : p; });
+    } else {
+      state.positions.push(Object.assign({id:uid()}, data));
+    }
+    save(); closeForm(); render();
+  });
+
+  /* ---------- Sparplan ---------- */
+  document.getElementById("resetChecksBtn").addEventListener("click", function(){ state.checks={}; save(); render(); });
+  document.getElementById("histForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var name=document.getElementById("hName").value.trim();
+    var amount=num("hAmount");
+    if(!name || amount<=0) return;
+    var d=document.getElementById("hDate").value || new Date().toISOString().slice(0,10);
+    state.history.unshift({id:uid(), date:d, name:name, amount:amount});
+    save(); e.target.reset(); render();
+  });
+
+  /* ---------- Einstellungen ---------- */
+  function fillSettings(){
+    document.getElementById("sDepotName").value = state.settings.depotName||"";
+    document.getElementById("sGoal").value = state.settings.goal||"";
+    document.getElementById("sWishRate").value = state.settings.wishRate||"";
+    document.getElementById("sAllowance").value = state.settings.allowance||"";
+    document.getElementById("sTax").value = state.settings.tax||"";
+  }
+  document.getElementById("settingsForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    state.settings = {
+      design: state.settings.design || "cockpit",
+      depotName: document.getElementById("sDepotName").value.trim(),
+      goal: num("sGoal"), wishRate: num("sWishRate"), allowance: num("sAllowance"), tax: num("sTax")
+    };
+    save(); render();
+    var m=document.getElementById("settingsMsg"); m.classList.remove("hidden");
+    setTimeout(function(){ m.classList.add("hidden"); }, 4000);
+  });
+
+  /* ---------- Erscheinungsbild ---------- */
+  var DESIGNS = { "cockpit":1, "zc-dark":1, "zc-light":1, "auto":1 };
+  var DESIGN_BG = { "cockpit":"#f1f2f6", "zc-dark":"#0a1628", "zc-light":"#f3f5f8" };
+  var mq = null;
+  try{ mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null; }catch(e){}
+  function systemDark(){ return !!(mq && mq.matches); }
+  function resolveDesign(d){ return d==="auto" ? (systemDark() ? "zc-dark" : "zc-light") : d; }
+  function applyDesign(){
+    var wahl = DESIGNS[state.settings.design] ? state.settings.design : "cockpit";
+    var eff = resolveDesign(wahl);
+    if(eff==="cockpit") document.documentElement.removeAttribute("data-theme");
+    else document.documentElement.setAttribute("data-theme", eff);
+    var tc = document.querySelector('meta[name="theme-color"]');
+    if(tc) tc.setAttribute("content", DESIGN_BG[eff]);
+    document.querySelectorAll("#designSeg [data-design]").forEach(function(b){
+      b.setAttribute("aria-checked", b.getAttribute("data-design")===wahl ? "true" : "false");
+    });
+    var hint = document.getElementById("designHint");
+    if(hint){
+      hint.textContent = wahl==="cockpit" ? "Cockpit: heller Stil mit blau-violetten Verlaufskarten."
+        : wahl==="zc-dark" ? "Zimmermann Capital in Navy und Gold, dunkel."
+        : wahl==="zc-light" ? "Zimmermann Capital in Navy und Gold, hell."
+        : "Auto folgt der Einstellung von iPhone und Mac – gerade " + (systemDark() ? "dunkel." : "hell.");
+    }
+  }
+  document.querySelectorAll("#designSeg [data-design]").forEach(function(b){
+    b.addEventListener("click", function(){ state.settings.design = b.getAttribute("data-design"); save(); applyDesign(); });
+  });
+  if(mq){
+    var onSys = function(){ if(state.settings.design==="auto") applyDesign(); };
+    if(mq.addEventListener) mq.addEventListener("change", onSys); else if(mq.addListener) mq.addListener(onSys);
+  }
+
+  /* ---------- Export / Import ---------- */
+  function download(filename, text, type){
+    var blob=new Blob([text],{type:type||"text/plain;charset=utf-8"});
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement("a"); a.href=url; a.download=filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 800);
+  }
+  function flash(id, text){
+    var el=document.getElementById(id); el.textContent=text; el.classList.remove("hidden");
+    setTimeout(function(){ el.classList.add("hidden"); }, 5000);
+  }
+  document.getElementById("exportHtmlBtn").addEventListener("click", function(){
+    var html=PRISTINE_HTML;
+    download("rg-4-0-variante-index.html", html, "text/html;charset=utf-8");
+    flash("exportMsg","HTML-Datei heruntergeladen. Diese eine Datei kannst du in Claude weiterbearbeiten und als index.html auf GitHub hochladen.");
+  });
+  document.getElementById("exportJsonBtn").addEventListener("click", function(){
+    download("rg-4-0-backup.json", JSON.stringify(state,null,2), "application/json;charset=utf-8");
+    flash("exportMsg","JSON-Backup heruntergeladen. Bewahre es sicher auf – damit stellst du deine Daten auf einem anderen Gerät wieder her.");
+  });
+  document.getElementById("exportCsvBtn").addEventListener("click", function(){
+    var rows=[["Name","ISIN/WKN","Typ","Anteile","Kaufkurs","Aktueller Kurs","Wert","Sparrate","Zielanteil %"].join(";")];
+    state.positions.forEach(function(p){
+      var v=(Number(p.shares)||0)*(Number(p.price)||0);
+      rows.push([p.name,p.isin||"",p.type||"",String(p.shares||0).replace(".",","),String(p.buy||0).replace(".",","),String(p.price||0).replace(".",","),v.toFixed(2).replace(".",","),String(p.rate||0).replace(".",","),String(p.target||0).replace(".",",")].map(function(x){ return '"'+String(x).replace(/"/g,'""')+'"'; }).join(";"));
+    });
+    download("rg-4-0-positionen.csv", "\ufeff"+rows.join("\n"), "text/csv;charset=utf-8");
+    flash("exportMsg","CSV mit deinen Positionen heruntergeladen.");
+  });
+  document.getElementById("importFile").addEventListener("change", function(e){
+    var file=e.target.files[0]; if(!file) return;
+    var reader=new FileReader();
+    reader.onload=function(){
+      try{
+        var s=JSON.parse(reader.result);
+        if(!s || !Array.isArray(s.positions)) throw new Error("bad");
+        var d=defaultState();
+        d.positions=s.positions; d.history=Array.isArray(s.history)?s.history:[];
+        if(s.settings) d.settings=Object.assign(d.settings,s.settings);
+        if(s.checks) d.checks=s.checks;
+        if(s.checksMonth) d.checksMonth=s.checksMonth;
+        state=d; save(); fillSettings(); applyDesign(); render();
+        flash("importMsg","Backup importiert – deine Daten sind wieder da.");
+      }catch(err){
+        var m=document.getElementById("importMsg"); m.textContent="Diese Datei konnte nicht gelesen werden. Bitte ein JSON-Backup dieser Variante wählen."; m.classList.remove("hidden");
+      }
+      e.target.value="";
+    };
+    reader.readAsText(file);
+  });
+
+  /* ---------- Gefahrenzone ---------- */
+  var wipeBtn=document.getElementById("wipeBtn");
+  wipeBtn.addEventListener("click", function(){
+    if(wipeBtn.getAttribute("data-confirm")==="1"){
+      try{ localStorage.removeItem(KEY); }catch(e){}
+      state=defaultState(); save(); fillSettings(); applyDesign(); closeForm(); render(); goto("settings");
+      wipeBtn.removeAttribute("data-confirm"); wipeBtn.textContent="Alle lokalen Daten löschen";
+      var m=document.getElementById("wipeMsg"); m.classList.remove("hidden");
+      setTimeout(function(){ m.classList.add("hidden"); }, 5000);
+    } else {
+      wipeBtn.setAttribute("data-confirm","1"); wipeBtn.textContent="Wirklich alles löschen? Erneut tippen zum Bestätigen";
+      wipeBtn.classList.add("danger-solid");
+      setTimeout(function(){ wipeBtn.removeAttribute("data-confirm"); wipeBtn.textContent="Alle lokalen Daten löschen"; wipeBtn.classList.remove("danger-solid"); }, 5000);
+    }
+  });
+
+  /* ---------- Start ---------- */
+  document.getElementById("hDate").value = new Date().toISOString().slice(0,10);
+  fillSettings();
+  applyDesign();
+  save();
+  render();
+})();
+</script>
+</body>
+</html>
