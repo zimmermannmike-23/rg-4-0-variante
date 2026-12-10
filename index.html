@@ -524,6 +524,10 @@
      und dem gewaehlten Design im Quelltext. Jetzt enthaelt die HTML-Datei keine Depotdaten. */
   var PRISTINE_HTML = "<!doctype html>\n" + document.documentElement.outerHTML;
   var KEY = "rg4_export_variante_v1";
+  /* Ausschuettungs-Stammdaten aus RebalGold 3.71 (oeffentliche Fondsdaten: Ex-Tag, Zahltag, Betrag je Anteil 2026 in
+     Fondswaehrung; Teilfreistellung und Dividendenwachstum je Kuerzel; USD-Kurs; Abgeltungsteuer inkl. Soli).
+     Zuordnung ueber die ISIN. Folgejahre werden wie in RebalGold fortgeschrieben. */
+  var STAMM = {"aus":{"DXSA":{"w":"EUR","items":[["2026-02-18","2026-03-05",0.1537],["2026-05-20","2026-06-03",0.0709],["2026-08-19","2026-09-03",0.9015],["2026-11-19","2026-12-04",0.228]]},"ISPA":{"w":"EUR","items":[["2026-01-15","2026-01-15",0.2515],["2026-04-15","2026-04-15",0.187],["2026-07-15","2026-07-15",0.6749],["2026-10-15","2026-10-15",0.41]]},"ZPRG":{"w":"USD","items":[["2026-02-02","2026-02-17",0.2676],["2026-05-06","2026-05-20",0.36],["2026-08-03","2026-08-17",0.5726],["2026-11-02","2026-11-17",0.4005]]},"VGWD":{"w":"EUR","items":[["2026-03-19","2026-04-01",0.373],["2026-06-18","2026-07-01",0.806],["2026-09-17","2026-09-30",0.447],["2026-12-17","2026-12-31",0.443]]},"XGSD":{"w":"EUR","items":[["2026-02-18","2026-03-05",0.3918],["2026-05-20","2026-06-03",0.3301],["2026-08-19","2026-09-03",0.4129],["2026-11-19","2026-12-04",0.371]]},"TDIV":{"w":"EUR","items":[["2026-03-04","2026-03-11",0.21],["2026-06-03","2026-06-10",0.81],["2026-09-02","2026-09-09",0.4],["2026-12-03","2026-12-10",0.288]]},"QYLE":{"w":"EUR","items":[["2026-01-08","2026-01-16",0.1428],["2026-01-29","2026-02-06",0.1398],["2026-03-05","2026-03-13",0.1421],["2026-04-09","2026-04-17",0.1372],["2026-05-07","2026-05-15",0.1404],["2026-06-04","2026-06-12",0.1438],["2026-07-09","2026-07-17",0.149],["2026-07-30","2026-08-07",0.14],["2026-09-10","2026-09-18",0.146],["2026-10-01","2026-10-09",0.139],["2026-10-29","2026-11-06",0.149],["2026-12-03","2026-12-11",0.145]]},"JEQP":{"w":"USD","items":[["2026-01-15","2026-02-06",0.2771],["2026-02-12","2026-03-06",0.2261],["2026-03-12","2026-04-07",0.1823],["2026-04-09","2026-05-08",0.2156],["2026-05-21","2026-06-05",0.3021],["2026-06-11","2026-07-08",0.2517],["2026-07-09","2026-08-07",0.2523],["2026-08-13","2026-09-04",0.3427],["2026-09-10","2026-10-07",0.2627],["2026-10-08","2026-10-23",0.2472],["2026-11-12","2026-12-04",0.25],["2026-12-10","2027-01-08",0.25]]},"JGPI":{"w":"USD","items":[["2026-01-15","2026-02-06",0.162],["2026-02-12","2026-03-06",0.1576],["2026-03-12","2026-04-07",0.1358],["2026-04-09","2026-05-08",0.1924],["2026-05-21","2026-06-05",0.3244],["2026-06-11","2026-07-08",0.1866],["2026-07-09","2026-08-07",0.1597],["2026-08-13","2026-09-04",0.1909],["2026-09-10","2026-10-07",0.1454],["2026-10-08","2026-10-23",0.1193],["2026-11-12","2026-12-04",0.16],["2026-12-10","2027-01-08",0.1578]]},"SDIV":{"w":"USD","items":[["2026-01-15","2026-01-23",0.075],["2026-02-12","2026-02-20",0.075],["2026-03-19","2026-03-27",0.0895],["2026-04-16","2026-04-24",0.0835],["2026-05-21","2026-05-29",0.083],["2026-06-25","2026-07-10",0.0845],["2026-07-23","2026-07-31",0.083],["2026-08-20","2026-08-28",0.082],["2026-09-24","2026-10-02",0.08],["2026-10-22","2026-10-30",0.08],["2026-11-19","2026-11-27",0.074],["2026-12-17","2026-12-28",0.0745]]},"XYLU":{"w":"USD","items":[["2026-01-08","2026-01-16",0.12],["2026-01-29","2026-02-06",0.132],["2026-03-05","2026-03-13",0.1258],["2026-04-09","2026-04-17",0.148],["2026-05-07","2026-05-15",0.1295],["2026-06-04","2026-06-12",0.151],["2026-07-09","2026-07-17",0.1263],["2026-07-30","2026-08-07",0.1533],["2026-09-10","2026-09-18",0.1151],["2026-10-01","2026-10-09",0.1093],["2026-11-05","2026-11-13",0.1141],["2026-12-03","2026-12-11",0.1522]]},"USDV":{"w":"USD","items":[["2026-03-23","2026-03-31",0.4275],["2026-06-22","2026-06-30",0.4599],["2026-09-21","2026-09-29",0.4264],["2026-12-21","2026-12-29",0.4677]]}},"isin":{"LU0292095535":"DXSA","DE000A0F5UH1":"ISPA","IE00B9CQXS71":"ZPRG","IE00B8GKDB10":"VGWD","LU0292096186":"XGSD","NL0011683594":"TDIV","IE00BM8R0J59":"QYLE","IE000U9J8HX9":"JEQP","IE0003UVYC20":"JGPI","IE00077FRP95":"SDIV","IE0002L5QB31":"XYLU","IE00B6YX5D40":"USDV"},"tf":{"DXSA":30,"ISPA":30,"ZPRG":30,"VGWD":30,"XGSD":30,"TDIV":30,"QYLE":30,"JEQP":30,"JGPI":30,"SDIV":30,"XYLU":30,"USDV":30},"wachstum":{"DXSA":3,"ISPA":2,"ZPRG":2,"VGWD":3,"XGSD":2,"TDIV":3,"QYLE":0,"JEQP":0,"JGPI":0,"SDIV":0,"XYLU":0,"USDV":4},"fx":{"USD":0.8938},"bis":2041,"steuer":26.375};
   var CHECK_DEFS = [
     {id:"deckung", label:"Kontostand & Deckung für die Sparpläne geprüft"},
     {id:"betraege", label:"Sparplan-Beträge und Raten kontrolliert"},
@@ -537,7 +541,7 @@
     return {
       positions: [],
       history: [],
-      settings: { depotName:"", goal:0, sparrate:null, wishRate:0, allowance:0, tax:0, design:"cockpit", sparEnde:"", zielMonat:0, rebalBase:"aktiv", importArt:"brutto" },
+      settings: { depotName:"", goal:0, sparrate:null, wishRate:0, allowance:0, tax:STAMM.steuer, taxStd:true, design:"cockpit", sparEnde:"", zielMonat:0, rebalBase:"aktiv", importArt:"brutto" },
       checks: {},
       checksMonth: monthKey(new Date()),
       verlauf: {},      /* Messpunkte je Monat: {d, wert, einstand} – Grundlage fuer „Kumuliert seit Start" */
@@ -548,6 +552,7 @@
   function vervollstaendige(d, s){
     if(s.verlauf && typeof s.verlauf==="object") d.verlauf=s.verlauf;
     if(Array.isArray(s.divEingang)) d.divEingang=s.divEingang;
+    if(!(s.settings && s.settings.taxStd)){ if(!(Number(d.settings.tax)>0)) d.settings.tax=STAMM.steuer; d.settings.taxStd=true; }
     if(d.settings.sparrate==null || d.settings.sparrate===""){
       var summe=d.positions.reduce(function(a,p){ return a+(Number(p.rate)||0); },0);
       d.settings.sparrate = summe>0 ? Math.round(summe*100)/100 : (Number(d.settings.wishRate)||0);
@@ -614,13 +619,62 @@
   function pctVz(v,st){ return vz(v)+(Math.abs(v)).toFixed(st==null?2:st).replace(".",",")+" %"; }
 
   /* Ausschuettungen: Termine je Position (aus RebalGold), netto nach Steuersatz und Teilfreistellung – wie RebalGold */
-  function tfVon(p){ return (p.tf!=null && p.tf!=="") ? Number(p.tf) : ((p.type==="ETF"||p.type==="Fonds")?30:0); }
+  function stammTicker(p){ var i=String(p.isin||"").trim().toUpperCase(); return (i && STAMM.isin[i]) || p.ticker || ""; }
+  function tfVon(p){
+    if(p.tf!=null && p.tf!=="") return Number(p.tf);
+    var st=stammTicker(p);
+    if(STAMM.tf[p.ticker]!=null) return STAMM.tf[p.ticker];
+    if(STAMM.tf[st]!=null) return STAMM.tf[st];
+    return (p.type==="ETF"||p.type==="Fonds") ? 30 : 0;
+  }
+  function wachstumVon(p){
+    if(p.divWachstum!=null && p.divWachstum!=="") return Number(p.divWachstum);
+    var st=stammTicker(p);
+    if(STAMM.wachstum[p.ticker]!=null) return STAMM.wachstum[p.ticker];
+    if(STAMM.wachstum[st]!=null) return STAMM.wachstum[st];
+    return 2.5;
+  }
+  function stammJahr(c,y){
+    if(!c) return [];
+    if(y===2026) return c.items;
+    if(y<2026 || y>STAMM.bis) return [];
+    var d=y-2026;
+    return c.items.map(function(x){ return [(+x[0].slice(0,4)+d)+x[0].slice(4), (+x[1].slice(0,4)+d)+x[1].slice(4), x[2]]; });
+  }
+  function jeAnteil(p,c,y,m,items){
+    if(!items.length){
+      if(stammJahr(c,y).length) return 0;            /* Stammdaten kennen in diesem Monat keine Zahlung */
+      var arr=(p.divs||{})[y]; return Array.isArray(arr) ? (Number(arr[m])||0) : 0;
+    }
+    var fx=(!c.w||c.w==="EUR") ? 1 : (Number(STAMM.fx[c.w])||1);
+    var roh=items.reduce(function(a,x){ return a+x[2]; },0)*fx;
+    if(y===2026) return roh;
+    var gepflegt=(p.divs||{})[y];
+    if(Array.isArray(gepflegt) && gepflegt.some(function(v){ return v>0; })) return Number(gepflegt[m])||0;
+    return roh*Math.pow(1+wachstumVon(p)/100, y-2026);
+  }
+  function termineVon(p){
+    var J=new Date().getFullYear();
+    if(Array.isArray(p.termine) && p.termine.some(function(x){ return +String(x.pay).slice(0,4)>=J; })) return p.termine;
+    var c=STAMM.aus[stammTicker(p)], out=[];
+    [J, J+1].forEach(function(y){
+      for(var m=0;m<12;m++){
+        var items=stammJahr(c,y).filter(function(x){ return +x[1].slice(5,7)===m+1; });
+        var je=jeAnteil(p,c,y,m,items);
+        if(!(je>0)) continue;
+        if(!items.length){ out.push({ pay:y+"-"+String(m+1).padStart(2,"0")+"-01", nurMonat:true, je:je }); continue; }
+        var summe=items.reduce(function(a,x){ return a+x[2]; },0)||1;
+        items.forEach(function(x){ out.push({ ex:x[0], pay:x[1], je:je*x[2]/summe }); });
+      }
+    });
+    return out;
+  }
   function nettoFaktor(p){ return 1-(Number(state.settings.tax)||0)/100*(1-tfVon(p)/100); }
   function zahlungen(){
     var heute=heuteISO(), out=[];
     state.positions.forEach(function(p){
       var sh=Number(p.shares)||0;
-      (Array.isArray(p.termine)?p.termine:[]).forEach(function(x){
+      termineVon(p).forEach(function(x){
         var stk=(x.stk!=null && x.ex && x.ex<=heute) ? Number(x.stk) : sh;
         if(!(stk>0) || !(Number(x.je)>0)) return;
         out.push({ p:p, pay:String(x.pay), nurMonat:!!x.nurMonat, netto:Number(x.je)*stk*nettoFaktor(p) });
@@ -728,7 +782,7 @@
     var zeilen=[], mk=monthKey(new Date()), m=new Date().getMonth();
     var vor=Object.keys(state.verlauf||{}).filter(function(k){ return k<mk; }).sort();
     if(vor.length){
-      var vm=state.verlauf[vor[vor.length-1]], dl=t.value-vm.wert, dp=vm.wert>0?dl/vm.wert*100:0;
+      var vm=state.verlauf[vor[vor.length-1]], dl=Math.round((t.value-vm.wert)*100)/100, dp=vm.wert>0?Math.round(dl/vm.wert*1000)/10:0;
       zeilen.push('<div class="kv"><span>Seit Ende '+MON_L[+vor[vor.length-1].slice(5,7)-1]+'</span><b class="'+(dl>=0?"pos":"neg")+'">'+vz(dl)+eur(Math.abs(dl))+' ('+pctVz(dp,1)+')</b></div>');
     }
     var z=zahlungen();
@@ -741,7 +795,7 @@
       zeilen.push('<div class="kv"><span>Ausschüttungen</span><b>keine Termine</b></div>');
     }
     var werte=kumuliert().map(function(x){ return x.wert; });
-    var hinweis = z.length && !(Number(state.settings.tax)>0) ? '<p class="small" style="margin-top:8px">Ohne Steuersatz in den Einstellungen sind die Beträge brutto.</p>' : (!z.length?'<p class="small" style="margin-top:8px">Termine kommen mit dem Import aus RebalGold 3.71.</p>':'');
+    var hinweis = z.length && !(Number(state.settings.tax)>0) ? '<p class="small" style="margin-top:8px">Steuersatz ist 0 % – die Beträge sind brutto.</p>' : (!z.length?'<p class="small" style="margin-top:8px">Für diese Positionen sind keine Ausschüttungstermine hinterlegt.</p>':'');
     box.innerHTML=zeilen.join("")+(werte.length>2?svgSpark(werte,"var(--blue)"):"")+hinweis;
   }
 
@@ -1276,13 +1330,13 @@
       if(stk<=0 && ziel<=0) return;
       var kuerzel=p.ticker||p.name||p.isin||"Position", isin=String(p.isin||"").trim().toUpperCase();
       /* Ausschuettungstermine: aus RebalGold 3.71 (mit Zahltag), sonst Monatswerte je Anteil aus der Position */
-      var a=aus[isin], termine=[], tf=30;
+      var a=aus[isin], termine=null, tf=null, divs=null;
       if(a && Array.isArray(a.termine)){ termine=a.termine; if(a.tf!=null) tf=zahl(a.tf); }
-      else if(p.divs){ [jahr, jahr+1].forEach(function(y){ var arr=p.divs[y]; if(Array.isArray(arr)) arr.forEach(function(je,m){ if(zahl(je)>0) termine.push({ pay:y+"-"+String(m+1).padStart(2,"0")+"-01", nurMonat:true, je:zahl(je) }); }); }); }
+      if(p.divs && typeof p.divs==="object"){ divs={}; Object.keys(p.divs).forEach(function(y){ if(+y>=jahr && Array.isArray(p.divs[y])) divs[y]=p.divs[y].map(zahl); }); }
       if(isin) isins[isin]=1;
       pos.push({ id:uid(), name:String(p.name||kuerzel).slice(0,80), ticker:String(p.ticker||"").slice(0,12), isin:isin.slice(0,20),
         type:"ETF", shares:runde(stk,6), price:runde(zahl(p.kurs),4), buy:runde(zahl(p.kaufkurs)||zahl(p.kurs),4), target:runde(ziel,2),
-        active:p.active!==false, tf:tf, termine:termine });
+        active:p.active!==false, tf:(tf!=null?tf:(p.tfs!=null?zahl(p.tfs):null)), divWachstum:(p.divWachstum!=null?zahl(p.divWachstum):null), divs:divs, termine:termine });
       (Array.isArray(p.lots)?p.lots:[]).forEach(function(l){
         var betrag=zahl(l.stueck)*zahl(l.kurs);
         if(l.typ==="anfang" || betrag<=0) return;
@@ -1308,7 +1362,7 @@
       info.push("Ziele: "+(d.settings.goal?eur(d.settings.goal)+" Depot":"")+(d.settings.sparEnde?" bis "+monatText(d.settings.sparEnde):"")+(d.settings.zielMonat?", "+eur(d.settings.zielMonat)+" netto/Monat":""));
     } else if(!ze){
       var se2=String(prog.sparEnde||""); if(/^\d{4}-\d{2}$/.test(se2)) d.settings.sparEnde=se2;
-      info.push("Zielbetrag, Ziel-Ausschüttung und Termine fehlen – sie kommen erst mit einem Backup aus RebalGold 3.71");
+      info.push("Zielbetrag und Ziel-Ausschüttung fehlen – sie kommen mit einem Backup aus RebalGold 3.71. Ausschüttungen rechnet die App selbst");
     } else info.push("Depot-Ziele gehören zu „"+ze.depot+"“ und wurden nicht übernommen");
     if(ze && zahl(ze.steuersatz)>0) d.settings.tax=zahl(ze.steuersatz);
     var pj=(roh.steuer&&roh.steuer.pauschJahr)||{}, pb=zahl((ze&&ze.pauschbetrag)||pj[String(jahr)]);
