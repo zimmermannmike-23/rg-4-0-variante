@@ -561,6 +561,7 @@
           <label class="field"><span class="fl">Kaufkurs (€)</span><input class="input" id="fBuy" type="number" step="any" min="0" inputmode="decimal" placeholder="0,00" /></label>
           <label class="field"><span class="fl">Zielanteil (%)</span><input class="input" id="fTarget" type="number" step="any" min="0" max="100" inputmode="decimal" placeholder="z. B. 28" /></label>
           <label class="check-inline full"><input type="checkbox" id="fActive" checked /> Aktiv besparen</label>
+          <label class="check-inline full"><input type="checkbox" id="fInRb" checked /> In Gesamtrechnung einbeziehen</label>
         </div>
         <div class="form-actions">
           <button class="btn blue" type="submit" id="posSaveBtn">Position speichern</button>
@@ -1343,6 +1344,7 @@
     document.getElementById("fBuy").value=p.buy?runde(p.buy,4):"";
     document.getElementById("fTarget").value=p.target?runde(p.target,2):"";
     document.getElementById("fActive").checked = p.active!==false;
+    document.getElementById("fInRb").checked = p.inRb!==false;
     document.getElementById("posFormTitle").textContent="Position bearbeiten";
     document.getElementById("posSaveBtn").textContent="Änderungen speichern";
     formThema(p); goto("portfolio"); openForm();
@@ -1367,7 +1369,8 @@
       isin:document.getElementById("fIsin").value.trim(),
       type:document.getElementById("fType").value,
       shares:runde(num("fShares"),6), price:runde(num("fPrice"),4), buy:runde(num("fBuy"),4), target:runde(num("fTarget"),2),
-      active:document.getElementById("fActive").checked
+      active:document.getElementById("fActive").checked,
+      inRb:document.getElementById("fInRb").checked
     };
     if(editingId){
       state.positions = state.positions.map(function(p){ return p.id===editingId ? Object.assign({}, p, data) : p; });
@@ -1422,14 +1425,18 @@
   function istAktiv(p){ return p.active!==false; }
   function kurzName(p){ return p.ticker || p.name || p.isin || "Position"; }
   function pct1(v){ return (Math.round(v*10)/10).toFixed(1).replace(".",",")+" %"; }
+  /* Positionen mit inRb===false sind aus der Gesamtrechnung (Buy-Only, Rebalancing, Gesamtdepot-Basis) herausgenommen */
   function rbBasis(positions, basis){
+    positions=positions.filter(function(p){ return p.inRb!==false; });
     var ap=positions.filter(istAktiv);
     var tA=ap.reduce(function(s,p){ return s+pWert(p); },0);
     var tAll=positions.reduce(function(s,p){ return s+pWert(p); },0);
     var sumRaw=ap.reduce(function(s,p){ return s+(Number(p.target)||0); },0);
-    return { ap:ap, tA:tA, t:(basis==="gesamt"?tAll:tA), sumRaw:sumRaw };
+    var sumAll=positions.reduce(function(s,p){ return s+(Number(p.target)||0); },0);
+    return { ap:ap, tA:tA, t:(basis==="gesamt"?tAll:tA), sumRaw:sumRaw, sumAll:sumAll, gesamt:basis==="gesamt" };
   }
-  function rbZiel(p,b){ return b.sumRaw>0 ? (Number(p.target)||0)/b.sumRaw*100 : 0; }
+  /* Aktive: Ziele werden auf die Summe der aktiven Ziele hochgerechnet. Gesamtdepot: Ziele bleiben unveraendert (pausierte Position behaelt ihren Anteil) */
+  function rbZiel(p,b){ return b.sumRaw>0 ? (b.gesamt ? (Number(p.target)||0) : (Number(p.target)||0)/b.sumRaw*100) : 0; }
   function buyOnlyRechnung(positions, basis, betrag){
     var b=rbBasis(positions, basis), tNew=b.t+betrag;
     var rows=b.ap.map(function(p){
@@ -1488,11 +1495,12 @@
   }
   function rbHinweise(basis){
     var pos=state.positions, b0=rbBasis(pos, basis), h=[];
-    if(Math.abs(b0.sumRaw-100)>0.05) h.push("Zielanteile der aktiven Positionen ergeben "+pct1(b0.sumRaw)+" – gerechnet wird anteilig auf 100 %.");
+    if(b0.gesamt){ if(Math.abs(b0.sumAll-100)>0.05) h.push("Zielanteile aller Positionen ergeben "+pct1(b0.sumAll)+" – gerechnet wird mit den eingetragenen Zielen."); }
+    else if(Math.abs(b0.sumRaw-100)>0.05) h.push("Zielanteile der aktiven Positionen ergeben "+pct1(b0.sumRaw)+" – gerechnet wird anteilig auf 100 %.");
     var ohneKurs=b0.ap.filter(function(p){ return !(Number(p.price)>0); }).map(kurzName);
     if(ohneKurs.length) h.push("Kein Kurs bei "+ohneKurs.join(", ")+" – Wert gilt als 0 €.");
-    var pausiert=pos.filter(function(p){ return !istAktiv(p); }).map(kurzName);
-    
+    var raus=pos.filter(function(p){ return p.inRb===false; }).map(kurzName);
+    if(raus.length) h.push("Nicht in der Gesamtrechnung: "+raus.join(", ")+".");
     return h.length ? '<p class="small" style="margin-top:10px">'+h.map(esc).join("<br>")+'</p>' : "";
   }
   function renderSparplan(r){
