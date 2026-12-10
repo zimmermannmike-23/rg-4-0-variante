@@ -240,6 +240,42 @@
   .seg button[aria-checked="true"]{background:var(--primary);color:var(--on-primary)}
   .seg button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
   @media(max-width:420px){.seg button{flex:1 1 40%}}
+  /* Rebalancing- und Import-Tabellen */
+  .rtable-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:12px}
+  .rtable{width:100%;border-collapse:collapse;font-size:14.5px}
+  .rtable th{text-align:right;font-size:12.5px;color:var(--muted);font-weight:700;padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+  .rtable td{text-align:right;padding:10px 6px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;vertical-align:top;white-space:nowrap}
+  .rtable th:first-child,.rtable td:first-child{text-align:left;white-space:normal}
+  .rtable td b{font-weight:800}
+  .rtable .sub{display:block;font-size:12.5px;color:var(--muted);font-weight:500}
+  .rtable tr.sum td{font-weight:800;border-bottom:none}
+  .rtable td:first-child .sub{white-space:nowrap}
+  @media(max-width:420px){.rtable{font-size:13.5px}.rtable td,.rtable th{padding:9px 4px}.rtable .sub{font-size:12px}}
+  .amp{font-weight:700}.amp.ok{color:var(--green)}.amp.mid{color:var(--amber)}.amp.hi{color:var(--red)}
+  .kv{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+  .kv b{font-variant-numeric:tabular-nums}
+  /* Auf- und zuklappbare Karten */
+  details.fold > summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px}
+  details.fold > summary::-webkit-details-marker{display:none}
+  details.fold > summary h2{margin:0}
+  details.fold > summary::after{content:"";flex:none;width:10px;height:10px;margin-right:6px;border-right:2.5px solid var(--muted);border-bottom:2.5px solid var(--muted);transform:rotate(45deg);transition:transform .2s}
+  details.fold[open] > summary::after{transform:rotate(-135deg)}
+  details.fold[open] > summary{margin-bottom:12px}
+  details.fold > summary .cnt{margin-left:auto;font-size:14px;color:var(--muted);font-weight:600}
+  /* Kennzahl gross in Karten */
+  .big2{font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums}
+  .kv.link{cursor:pointer}
+  .kv.link b::after{content:" ›";color:var(--muted)}
+  .chart{width:100%;height:auto;display:block;margin-top:12px;overflow:visible}
+  .chart text{font-size:11px;fill:var(--muted);font-family:inherit}
+  .spark{width:100%;height:54px;display:block;margin-top:12px}
+  .inline-row{display:grid;grid-template-columns:1fr;gap:12px;margin-top:12px}
+  @media(min-width:640px){.inline-row{grid-template-columns:1fr 1fr}}
+  .kpis.three{grid-template-columns:1fr 1fr}
+  .kpis.three .kpi:last-child{grid-column:1/-1}
+  @media(min-width:760px){.kpis.three{grid-template-columns:repeat(3,1fr)}.kpis.three .kpi:last-child{grid-column:auto}}
+  .check-inline{display:flex;gap:12px;align-items:center;min-height:48px;font-weight:600;font-size:15px;color:var(--label);cursor:pointer;line-height:1.35}
+  .check-inline input{width:22px;height:22px;accent-color:var(--blue);flex:none}
   @media(max-width:560px){
     .bottomnav{left:10px;right:10px;transform:none;width:auto}
     .navbtn{flex:1 1 0;padding:10px 4px;font-size:13.5px;text-align:center}
@@ -252,9 +288,7 @@
 <div class="wrap">
 
   <header class="tophead">
-    <span class="variant-badge"><i></i> Exportierbare Variante · eigene Kopie</span>
-    <h1>Depot-Cockpit</h1>
-    <p>Diese Variante gehört nur dir: Sie startet leer, speichert alles ausschließlich in diesem Browser und lässt sich als eine einzige HTML-Datei herunterladen – zum Weiterbearbeiten mit Claude und zum Veröffentlichen auf GitHub. Deine bisherige Version bleibt unverändert bestehen.</p>
+    <h1 id="viewTitel">Depot-Cockpit</h1>
   </header>
 
   <!-- ============ DASHBOARD ============ -->
@@ -262,7 +296,7 @@
     <div class="hero">
       <div class="label" id="heroDepotName">Mein Depot</div>
       <div class="big" id="heroValue">0,00&nbsp;€</div>
-      <p class="sub" id="heroSub">Noch keine Positionen angelegt. Sobald du im Portfolio deine erste Position einträgst, erscheinen hier Bestand, Zielerreichung und deine nächste Aktion.</p>
+      <p class="sub" id="heroSub">Noch keine Positionen – lege im Portfolio die erste an oder importiere ein Backup.</p>
       <div class="glass-grid">
         <div class="glass"><div class="k">Zielerreichung</div><div class="v" id="glassGoal">–</div></div>
         <div class="glass"><div class="k">Positionen</div><div class="v" id="glassCount">0</div></div>
@@ -271,59 +305,37 @@
       <div class="progress" aria-hidden="true"><div id="heroProgress" style="width:0%"></div></div>
     </div>
 
+    <div class="kpis three" style="margin-top:16px">
+      <div class="kpi"><div class="k">Eingesetzt</div><div class="v" id="kpiCost">0,00&nbsp;€</div><div class="d neu">Anteile × Kaufkurs</div></div>
+      <div class="kpi"><div class="k">Gewinn / Verlust</div><div class="v" id="kpiGain">0,00&nbsp;€</div><div class="d neu" id="kpiGainPct">Noch keine Daten</div></div>
+      <div class="kpi"><div class="k">Zielbetrag</div><div class="v" id="kpiGoal">–</div><div class="d neu" id="kpiGoalSub">In den Einstellungen festlegen</div></div>
+    </div>
+
     <div class="grid two">
-      <div class="card next-action">
-        <h2>Was ist jetzt zu tun?</h2>
-        <p id="nextActionText">Lege deine erste Position an. Danach zeigt dir diese Karte immer nur den einen nächsten sinnvollen Schritt – statt vieler Warnungen gleichzeitig.</p>
-        <div class="cta-row">
-          <button class="btn primary" id="nextActionBtn" type="button">Erste Position anlegen</button>
-          <button class="btn ghost" type="button" data-goto="sparplan">Zum Sparplan</button>
-        </div>
-      </div>
       <div class="card">
-        <h2>Sparplan-Status</h2>
-        <p id="dashRoutineText">Für diesen Monat ist noch nichts abgehakt.</p>
-        <div class="progress plain"><div id="dashRoutineBar" style="width:0%"></div></div>
-        <p class="small" id="dashRoutineCount" style="margin-top:10px">0 von 5 Schritten erledigt</p>
+        <h2 id="heuteTitel">Heute</h2>
+        <div id="heuteBox"></div>
       </div>
-    </div>
-
-    <div class="grid" style="margin-top:16px">
-      <div class="kpis">
-        <div class="kpi"><div class="k">Depotwert</div><div class="v" id="kpiValue">0,00&nbsp;€</div><div class="d neu">Summe aller Positionen</div></div>
-        <div class="kpi"><div class="k">Eingesetzt</div><div class="v" id="kpiCost">0,00&nbsp;€</div><div class="d neu">Anteile × Kaufkurs</div></div>
-        <div class="kpi"><div class="k">Gewinn / Verlust</div><div class="v" id="kpiGain">0,00&nbsp;€</div><div class="d neu" id="kpiGainPct">Noch keine Daten</div></div>
-        <div class="kpi"><div class="k">Zielbetrag</div><div class="v" id="kpiGoal">–</div><div class="d neu">In den Einstellungen festlegen</div></div>
-      </div>
-    </div>
-
-    <div class="grid two">
       <div class="card">
         <h2>Verteilung</h2>
-        <p>Anteil jeder Position am Depotwert. Hilft dir zu sehen, ob ein Wert zu groß oder zu klein geworden ist.</p>
-        <div id="allocBox"><p class="small">Noch keine Positionen – die Verteilung erscheint, sobald du eine anlegst.</p></div>
+        <div id="allocBox"></div>
       </div>
-      <div class="card">
-        <h2>Letzte Käufe</h2>
-        <p>Deine neuesten Einträge aus der Kaufhistorie im Sparplan.</p>
-        <div id="dashHistoryBox"><p class="small">Noch keine Käufe eingetragen.</p></div>
-      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px" id="kumCard">
+      <h2>Kumuliert seit Start</h2>
+      <div id="kumBox"></div>
     </div>
   </section>
 
   <!-- ============ PORTFOLIO ============ -->
   <section class="view" id="view-portfolio">
-    <div class="view-head">
-      <div>
-        <h2>Portfolio</h2>
-        <p>Positionen anlegen, Kurse pflegen, Werte im Blick behalten.</p>
-      </div>
+    <div class="view-head" style="justify-content:flex-end;margin-top:-8px">
       <button class="btn primary" id="addPosBtn" type="button">+ Position hinzufügen</button>
     </div>
 
     <div class="card hidden" id="posFormCard" style="margin-bottom:16px">
       <h2 id="posFormTitle">Position anlegen</h2>
-      <p>Alle Angaben bleiben nur in diesem Browser gespeichert. ISIN/WKN ist optional.</p>
       <form id="posForm">
         <div class="form-grid">
           <label class="field full"><span class="fl">Name *</span><input class="input" id="fName" required maxlength="80" placeholder="z. B. Welt-ETF, Tagesgeld, Einzelaktie" /></label>
@@ -333,11 +345,11 @@
               <option>ETF</option><option>Aktie</option><option>Anleihe</option><option>Fonds</option><option>Cash</option><option>Sonstiges</option>
             </select>
           </label>
-          <label class="field"><span class="fl">Anteile / Stück</span><input class="input" id="fShares" type="number" step="0.0001" min="0" inputmode="decimal" placeholder="0" /></label>
-          <label class="field"><span class="fl">Aktueller Kurs (€)</span><input class="input" id="fPrice" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0,00" /></label>
-          <label class="field"><span class="fl">Kaufkurs (€)</span><input class="input" id="fBuy" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0,00" /></label>
-          <label class="field"><span class="fl">Monatliche Sparrate (€)</span><input class="input" id="fRate" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0,00" /></label>
-          <label class="field"><span class="fl">Zielanteil (%)</span><input class="input" id="fTarget" type="number" step="0.1" min="0" max="100" inputmode="decimal" placeholder="z. B. 70" /></label>
+          <label class="field"><span class="fl">Anteile / Stück</span><input class="input" id="fShares" type="number" step="any" min="0" inputmode="decimal" placeholder="0" /></label>
+          <label class="field"><span class="fl">Aktueller Kurs (€)</span><input class="input" id="fPrice" type="number" step="any" min="0" inputmode="decimal" placeholder="0,00" /></label>
+          <label class="field"><span class="fl">Kaufkurs (€)</span><input class="input" id="fBuy" type="number" step="any" min="0" inputmode="decimal" placeholder="0,00" /></label>
+          <label class="field"><span class="fl">Zielanteil (%)</span><input class="input" id="fTarget" type="number" step="any" min="0" max="100" inputmode="decimal" placeholder="z. B. 28" /></label>
+          <label class="check-inline full"><input type="checkbox" id="fActive" checked /> Aktiv besparen (aus = pausiert)</label>
         </div>
         <div class="form-actions">
           <button class="btn blue" type="submit" id="posSaveBtn">Position speichern</button>
@@ -349,7 +361,7 @@
 
     <div id="posEmpty" class="empty">
       <div class="t">Noch keine Positionen</div>
-      <p>Trage deine erste Position ein – zum Beispiel einen ETF, eine Aktie oder dein Tagesgeld. Beträge aus fremden Vorlagen werden hier bewusst nicht übernommen.</p>
+      <p>Lege eine Position an oder importiere unter Einstellungen ein Backup aus RebalGold.</p>
       <button class="btn primary" type="button" id="emptyAddBtn">Erste Position anlegen</button>
     </div>
     <div class="grid two" id="posGrid" style="margin-top:0"></div>
@@ -357,69 +369,64 @@
 
   <!-- ============ SPARPLAN ============ -->
   <section class="view" id="view-sparplan">
-    <div class="view-head">
-      <div>
-        <h2>Sparplan</h2>
-        <p>Monatliche Routine, geplante Ausführungen und deine Kaufhistorie.</p>
-      </div>
-    </div>
-
     <div class="hero" style="margin-bottom:16px">
       <div class="label" id="planMonthLabel">Sparplan</div>
       <div class="big" id="planTotal">0,00&nbsp;€ <span style="font-size:20px;font-weight:600;opacity:.85">/ Monat</span></div>
-      <p class="sub">Die Gesamtrate ergibt sich aus den Sparraten deiner Positionen. Ändern kannst du sie direkt bei der jeweiligen Position im Portfolio.</p>
+      <p class="sub">Buy-Only – automatisch auf die Positionen unter Ziel verteilt.</p>
       <div class="glass-grid">
-        <div class="glass"><div class="k">Aktive Sparpläne</div><div class="v" id="planActive">0</div></div>
+        <div class="glass"><div class="k">Käufe diesen Monat</div><div class="v" id="planActive">0</div></div>
         <div class="glass"><div class="k">Routine erledigt</div><div class="v" id="planRoutine">0 / 5</div></div>
         <div class="glass"><div class="k">Käufe gesamt</div><div class="v" id="planBought">0,00&nbsp;€</div></div>
       </div>
     </div>
 
-    <div class="grid two">
-      <div class="card">
-        <h2>Routine-Checkliste</h2>
-        <p>Einmal im Monat durchgehen und abhaken. Die Häkchen werden lokal gespeichert und jeden Monat neu begonnen.</p>
-        <ul class="check-list" id="checkList"></ul>
-        <div class="form-actions">
-          <button class="btn ghost small" type="button" id="resetChecksBtn">Häkchen zurücksetzen</button>
+    <div class="card" id="spCard">
+      <h2 id="spTitel">Buy-Only-Verteilung</h2>
+      <div class="inline-row">
+        <label class="field"><span class="fl">Sparrate / Monat (€)</span><input class="input" id="spRate" type="number" step="any" min="0" inputmode="decimal" placeholder="0,00" /></label>
+        <div class="field"><span class="fl">Rechenbasis</span>
+          <div class="seg" role="radiogroup" aria-label="Rechenbasis" id="rbBasisSeg" style="margin-top:0">
+            <button type="button" role="radio" data-rbbasis="aktiv">Aktive</button>
+            <button type="button" role="radio" data-rbbasis="gesamt">Gesamtdepot</button>
+          </div>
         </div>
       </div>
-      <div class="card">
-        <h2>Geplante Ausführungen</h2>
-        <p>Alle Positionen mit einer monatlichen Sparrate über 0&nbsp;€.</p>
-        <div id="planListBox"><p class="small">Noch keine Sparraten hinterlegt. Lege im Portfolio bei einer Position eine monatliche Sparrate fest.</p></div>
+      <div id="spBox"></div>
+    </div>
+
+    <details class="card fold" style="margin-top:16px" id="vollCard">
+      <summary><h2>Rebalancing mit Verkäufen</h2></summary>
+      <div id="vollBox"></div>
+    </details>
+
+    <div class="card" style="margin-top:16px">
+      <h2>Routine-Checkliste</h2>
+      <ul class="check-list" id="checkList"></ul>
+      <div class="form-actions">
+        <button class="btn ghost small" type="button" id="resetChecksBtn">Häkchen zurücksetzen</button>
       </div>
     </div>
 
-    <div class="card" style="margin-top:16px">
-      <h2>Kaufhistorie</h2>
-      <p>Halte fest, was du tatsächlich gekauft hast – unabhängig vom Sparplan.</p>
+    <details class="card fold" style="margin-top:16px" id="histCard">
+      <summary><h2>Kaufhistorie</h2><span class="cnt" id="histCount"></span></summary>
       <form id="histForm">
         <div class="form-grid">
           <label class="field"><span class="fl">Datum</span><input class="input" id="hDate" type="date" /></label>
           <label class="field"><span class="fl">Bezeichnung *</span><input class="input" id="hName" required maxlength="80" placeholder="z. B. Sparplan Welt-ETF" /></label>
-          <label class="field"><span class="fl">Betrag (€) *</span><input class="input" id="hAmount" type="number" step="0.01" min="0" required inputmode="decimal" placeholder="0,00" /></label>
+          <label class="field"><span class="fl">Betrag (€) *</span><input class="input" id="hAmount" type="number" step="any" min="0" required inputmode="decimal" placeholder="0,00" /></label>
         </div>
         <div class="form-actions">
           <button class="btn blue" type="submit">Kauf eintragen</button>
         </div>
       </form>
-      <div id="histBox" style="margin-top:10px"><p class="small">Noch keine Käufe eingetragen.</p></div>
-    </div>
+      <div id="histBox" style="margin-top:10px"></div>
+    </details>
   </section>
 
   <!-- ============ EINSTELLUNGEN ============ -->
   <section class="view" id="view-settings">
-    <div class="view-head">
-      <div>
-        <h2>Einstellungen</h2>
-        <p>Ziele, Export für Claude &amp; GitHub, Backup und Gefahrenzone – klar getrennt.</p>
-      </div>
-    </div>
-
     <div class="card" style="margin-bottom:16px">
       <h2>Erscheinungsbild</h2>
-      <p>Ändert nur die Optik – deine Daten bleiben unverändert. Die Wahl wird in diesem Browser gespeichert.</p>
       <div class="seg" role="radiogroup" aria-label="Erscheinungsbild" id="designSeg">
         <button type="button" role="radio" data-design="cockpit">Cockpit</button>
         <button type="button" role="radio" data-design="zc-dark">ZC Dunkel</button>
@@ -432,14 +439,15 @@
     <div class="grid two">
       <div class="card">
         <h2>Depot &amp; Ziele</h2>
-        <p>Diese Werte steuern die Zielerreichung auf dem Dashboard.</p>
         <form id="settingsForm">
           <div class="form-grid">
             <label class="field full"><span class="fl">Depotname</span><input class="input" id="sDepotName" maxlength="60" placeholder="Mein Depot" /></label>
-            <label class="field"><span class="fl">Zielbetrag (€)</span><input class="input" id="sGoal" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0,00" /></label>
-            <label class="field"><span class="fl">Wunsch-Sparrate / Monat (€)</span><input class="input" id="sWishRate" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0,00" /></label>
-            <label class="field"><span class="fl">Freistellungsbetrag (€ / Jahr)</span><input class="input" id="sAllowance" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0,00" /></label>
-            <label class="field"><span class="fl">Steuersatz auf Gewinne (%)</span><input class="input" id="sTax" type="number" step="0.1" min="0" max="100" inputmode="decimal" placeholder="z. B. 26,4" /></label>
+            <label class="field"><span class="fl">Zielbetrag (€)</span><input class="input" id="sGoal" type="number" step="any" min="0" inputmode="decimal" placeholder="0,00" /></label>
+            <label class="field"><span class="fl">Sparrate / Monat (€)</span><input class="input" id="sWishRate" type="number" step="any" min="0" inputmode="decimal" placeholder="0,00" /></label>
+            <label class="field"><span class="fl">Sparende (Monat)</span><input class="input" id="sSparEnde" type="month" placeholder="JJJJ-MM" /></label>
+            <label class="field"><span class="fl">Ziel-Ausschüttung netto / Monat (€)</span><input class="input" id="sZielMonat" type="number" step="any" min="0" inputmode="decimal" placeholder="0,00" /></label>
+            <label class="field"><span class="fl">Freistellungsbetrag (€ / Jahr)</span><input class="input" id="sAllowance" type="number" step="any" min="0" inputmode="decimal" placeholder="0,00" /></label>
+            <label class="field"><span class="fl">Steuersatz auf Gewinne (%)</span><input class="input" id="sTax" type="number" step="any" min="0" max="100" inputmode="decimal" placeholder="z. B. 26,4" /></label>
           </div>
           <div class="form-actions">
             <button class="btn blue" type="submit">Einstellungen speichern</button>
@@ -450,7 +458,6 @@
 
       <div class="card">
         <h2>Export &amp; Backup</h2>
-        <p>Die HTML-Datei ist diese Seite selbst – komplett eigenständig, ohne externe Abhängigkeiten. Das JSON-Backup sichert deine eingetragenen Daten.</p>
         <div class="form-actions" style="margin-top:4px">
           <button class="btn primary" type="button" id="exportHtmlBtn">HTML-Datei herunterladen</button>
           <button class="btn ghost" type="button" id="exportJsonBtn">Backup als JSON</button>
@@ -461,8 +468,19 @@
         <div class="msg ok hidden" id="exportMsg"></div>
         <div class="msg warn hidden" id="importMsg" role="status"></div>
         <div id="importPick"></div>
-        <p class="small" style="margin-top:14px" id="storageInfo">Gespeichert wird lokal im Browser (localStorage). Auf GitHub Pages bleibt das genauso: Deine Daten liegen nie auf einem Server, sondern nur auf dem Gerät, auf dem du die Seite öffnest.</p>
+        <p class="small" style="margin-top:14px" id="storageInfo">Daten liegen nur in diesem Browser – die HTML-Datei enthält keine.</p>
       </div>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h2>Trade-Republic-CSV importieren</h2>
+      <p>Transaktionsexport wie in RebalGold – Zuordnung über die ISIN.</p>
+      <div class="form-actions" style="margin-top:4px">
+        <label class="btn ghost" for="csvFile" style="margin:0">CSV-Datei wählen</label>
+        <input type="file" id="csvFile" accept=".csv,text/csv,text/plain" class="hidden" />
+      </div>
+      <div class="msg warn hidden" id="csvMsg" role="status"></div>
+      <div id="csvBox"></div>
     </div>
 
     <div class="card" style="margin-top:16px">
@@ -489,7 +507,6 @@
     </div>
   </section>
 
-  <footer>RG 4.0 – exportierbare Variante · Design-Umschalter · Eine einzelne HTML-Datei ohne externe Abhängigkeiten · Keine Anlageberatung – alle Angaben pflegst du selbst.</footer>
 </div>
 
 <nav class="bottomnav" aria-label="Hauptnavigation">
@@ -520,10 +537,22 @@
     return {
       positions: [],
       history: [],
-      settings: { depotName:"", goal:0, wishRate:0, allowance:0, tax:0, design:"cockpit" },
+      settings: { depotName:"", goal:0, sparrate:null, wishRate:0, allowance:0, tax:0, design:"cockpit", sparEnde:"", zielMonat:0, rebalBase:"aktiv", importArt:"brutto" },
       checks: {},
-      checksMonth: monthKey(new Date())
+      checksMonth: monthKey(new Date()),
+      verlauf: {},      /* Messpunkte je Monat: {d, wert, einstand} – Grundlage fuer „Kumuliert seit Start" */
+      divEingang: []    /* erhaltene Ausschuettungen: {datum, isin, brutto, steuer} */
     };
+  }
+  /* Ergaenzt fehlende Felder und uebernimmt die fruehere Summe der Positions-Sparraten einmalig als Depot-Sparrate */
+  function vervollstaendige(d, s){
+    if(s.verlauf && typeof s.verlauf==="object") d.verlauf=s.verlauf;
+    if(Array.isArray(s.divEingang)) d.divEingang=s.divEingang;
+    if(d.settings.sparrate==null || d.settings.sparrate===""){
+      var summe=d.positions.reduce(function(a,p){ return a+(Number(p.rate)||0); },0);
+      d.settings.sparrate = summe>0 ? Math.round(summe*100)/100 : (Number(d.settings.wishRate)||0);
+    }
+    return d;
   }
   function load(){
     try{
@@ -537,7 +566,7 @@
       if(s.checks) d.checks = s.checks;
       if(s.checksMonth) d.checksMonth = s.checksMonth;
       if(d.checksMonth !== monthKey(new Date())){ d.checks = {}; d.checksMonth = monthKey(new Date()); }
-      return d;
+      return vervollstaendige(d, s);
     }catch(e){ return defaultState(); }
   }
   var state = load();
@@ -548,20 +577,22 @@
   function eur(v){ return fmt.format(Number(v)||0); }
   function num(id){ var el=document.getElementById(id); var v=parseFloat(String(el.value).replace(",",".")); return isNaN(v)?0:v; }
   function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+  function runde(v,st){ var f=Math.pow(10,st); return Math.round((Number(v)||0)*f)/f; }
   function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
 
   function totals(){
-    var value=0, cost=0, rate=0;
+    var value=0, cost=0;
     state.positions.forEach(function(p){
       value += (Number(p.shares)||0)*(Number(p.price)||0);
       cost  += (Number(p.shares)||0)*(Number(p.buy)||0);
-      rate  += (Number(p.rate)||0);
     });
-    return {value:value, cost:cost, rate:rate, gain:value-cost};
+    return {value:value, cost:cost, rate:Number(state.settings.sparrate)||0, gain:value-cost};
   }
 
   /* ---------- Navigation ---------- */
+  var VIEW_TITEL={ dashboard:"Depot-Cockpit", portfolio:"Portfolio", sparplan:"Sparplan", settings:"Einstellungen" };
   function goto(view){
+    document.getElementById("viewTitel").textContent = VIEW_TITEL[view] || "Depot-Cockpit";
     ["dashboard","portfolio","sparplan","settings"].forEach(function(v){
       document.getElementById("view-"+v).classList.toggle("active", v===view);
     });
@@ -575,96 +606,184 @@
   });
 
   /* ---------- Rendern ---------- */
+  var MON_K=["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"];
+  var MON_L=["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
+  function heuteISO(){ var d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+  function monLabel(k){ return MON_K[+String(k).slice(5,7)-1]+" "+String(k).slice(0,4); }
+  function vz(v){ return v>0?"+":v<0?"−":""; }
+  function pctVz(v,st){ return vz(v)+(Math.abs(v)).toFixed(st==null?2:st).replace(".",",")+" %"; }
+
+  /* Ausschuettungen: Termine je Position (aus RebalGold), netto nach Steuersatz und Teilfreistellung – wie RebalGold */
+  function tfVon(p){ return (p.tf!=null && p.tf!=="") ? Number(p.tf) : ((p.type==="ETF"||p.type==="Fonds")?30:0); }
+  function nettoFaktor(p){ return 1-(Number(state.settings.tax)||0)/100*(1-tfVon(p)/100); }
+  function zahlungen(){
+    var heute=heuteISO(), out=[];
+    state.positions.forEach(function(p){
+      var sh=Number(p.shares)||0;
+      (Array.isArray(p.termine)?p.termine:[]).forEach(function(x){
+        var stk=(x.stk!=null && x.ex && x.ex<=heute) ? Number(x.stk) : sh;
+        if(!(stk>0) || !(Number(x.je)>0)) return;
+        out.push({ p:p, pay:String(x.pay), nurMonat:!!x.nurMonat, netto:Number(x.je)*stk*nettoFaktor(p) });
+      });
+    });
+    return out;
+  }
+  /* Messpunkt je Monat (letzter Stand des Monats gilt) */
+  function messpunkt(t){
+    if(!(t.value>0)) return;
+    var k=monthKey(new Date()), alt=state.verlauf[k], neu={ d:heuteISO(), wert:Math.round(t.value*100)/100, einstand:Math.round(t.cost*100)/100 };
+    if(!alt || alt.wert!==neu.wert || alt.einstand!==neu.einstand || alt.d!==neu.d){ state.verlauf[k]=neu; save(); }
+  }
+  /* Modified Dietz je Monat: r = (V1 − V0 − F + D) / (V0 + F/2); F = Veraenderung des Einstands, D = erhaltene Ausschuettungen (brutto) */
+  function kumuliert(){
+    var v=state.verlauf||{}, keys=Object.keys(v).sort(), isins={}, zeilen=[], kum=1;
+    state.positions.forEach(function(p){ if(p.isin) isins[String(p.isin).trim().toUpperCase()]=1; });
+    keys.forEach(function(k,i){
+      var x=v[k];
+      if(i===0){ zeilen.push({k:k, wert:x.wert, einstand:x.einstand, f:null, d:null, r:null, kum:0, d0:x.d}); return; }
+      var pv=v[keys[i-1]], f=x.einstand-pv.einstand;
+      var d=(state.divEingang||[]).filter(function(e){ return String(e.datum).slice(0,7)===k && isins[e.isin]; }).reduce(function(a,e){ return a+(Number(e.brutto)||0); },0);
+      var n=pv.wert+f/2, r=n>0?(x.wert-pv.wert-f+d)/n:null;
+      if(r!==null) kum*=1+r;
+      zeilen.push({k:k, wert:x.wert, einstand:x.einstand, f:f, d:d, r:r, kum:kum-1, d0:x.d});
+    });
+    return zeilen;
+  }
+  function svgSpark(werte, farbe){
+    if(werte.length<2) return "";
+    var min=Math.min.apply(null,werte), max=Math.max.apply(null,werte), sp=(max-min)||1;
+    var pts=werte.map(function(v,i){ return (i/(werte.length-1)*100).toFixed(2)+","+(36-(v-min)/sp*32).toFixed(2); }).join(" ");
+    return '<svg class="spark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><polyline points="'+pts+'" fill="none" stroke="'+farbe+'" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+  }
+  function svgKurve(z){
+    var W=320, H=150, L=44, R=8, T=10, B=24, w=W-L-R, h=H-T-B;
+    var werte=z.map(function(x){ return x.kum*100; });
+    var min=Math.min(0,Math.min.apply(null,werte)), max=Math.max(0,Math.max.apply(null,werte));
+    if(max-min<0.5){ max+=0.25; min-=0.25; }
+    var X=function(i){ return L+(z.length>1?i/(z.length-1)*w:w/2); }, Y=function(v){ return T+(max-v)/(max-min)*h; };
+    var ticks=[max,(max+min)/2,min], out='<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Kumulierte Rendite seit Start">';
+    ticks.forEach(function(v){ out+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(v).toFixed(1)+'" y2="'+Y(v).toFixed(1)+'" stroke="var(--line)"/><text x="'+(L-6)+'" y="'+(Y(v)+4).toFixed(1)+'" text-anchor="end">'+pctVz(v,1)+'</text>'; });
+    out+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(0).toFixed(1)+'" y2="'+Y(0).toFixed(1)+'" stroke="var(--muted)" stroke-dasharray="3 3"/>';
+    var pts=werte.map(function(v,i){ return X(i).toFixed(1)+","+Y(v).toFixed(1); }).join(" ");
+    out+='<polygon points="'+X(0).toFixed(1)+','+Y(0).toFixed(1)+' '+pts+' '+X(werte.length-1).toFixed(1)+','+Y(0).toFixed(1)+'" fill="var(--blue)" opacity=".10"/>';
+    out+='<polyline points="'+pts+'" fill="none" stroke="var(--blue)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';
+    werte.forEach(function(v,i){ out+='<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(v).toFixed(1)+'" r="3" fill="var(--blue)"/>'; });
+    var schritt=Math.max(1,Math.ceil(z.length/6));
+    z.forEach(function(x,i){ if(i%schritt===0||i===z.length-1) out+='<text x="'+X(i).toFixed(1)+'" y="'+(H-6)+'" text-anchor="'+(i===0?"start":i===z.length-1?"end":"middle")+'">'+MON_K[+x.k.slice(5,7)-1]+' '+x.k.slice(2,4)+'</text>'; });
+    return out+'</svg>';
+  }
+
   function render(){
     var t = totals();
+    messpunkt(t);
     var goal = Number(state.settings.goal)||0;
     var goalPct = goal>0 ? Math.min(100, t.value/goal*100) : null;
 
     document.getElementById("heroDepotName").textContent = state.settings.depotName || "Mein Depot";
     document.getElementById("heroValue").textContent = eur(t.value);
     document.getElementById("heroSub").textContent = state.positions.length===0
-      ? "Noch keine Positionen angelegt. Sobald du im Portfolio deine erste Position einträgst, erscheinen hier Bestand, Zielerreichung und deine nächste Aktion."
-      : (goal>0 ? ("Ziel: "+eur(goal)+" · noch "+eur(Math.max(0,goal-t.value))+" bis zum Ziel.") : "Lege in den Einstellungen einen Zielbetrag fest, um deine Zielerreichung hier zu sehen.");
+      ? "Noch keine Positionen – lege im Portfolio die erste an oder importiere ein Backup."
+      : (goal>0 ? "Noch "+eur(Math.max(0,goal-t.value))+" bis zum Ziel." : "Zielbetrag in den Einstellungen festlegen.");
     document.getElementById("glassGoal").textContent = goalPct===null ? "–" : goalPct.toFixed(1).replace(".",",")+" %";
     document.getElementById("glassCount").textContent = String(state.positions.length);
     document.getElementById("glassRate").textContent = eur(t.rate);
     document.getElementById("heroProgress").style.width = (goalPct===null?0:goalPct)+"%";
 
-    /* Nächste Aktion */
-    var naText, naBtn, naView;
-    var doneChecks = CHECK_DEFS.filter(function(c){ return state.checks[c.id]; }).length;
-    if(state.positions.length===0){ naText="Lege deine erste Position an. Danach zeigt dir diese Karte immer nur den einen nächsten sinnvollen Schritt – statt vieler Warnungen gleichzeitig."; naBtn="Erste Position anlegen"; naView="portfolio"; }
-    else if(goal<=0){ naText="Dein Depot steht. Als Nächstes: Lege in den Einstellungen einen Zielbetrag fest, damit du deine Zielerreichung auf einen Blick siehst."; naBtn="Zielbetrag festlegen"; naView="settings"; }
-    else if(doneChecks < CHECK_DEFS.length){ naText="Deine monatliche Sparplan-Routine ist noch nicht vollständig: "+doneChecks+" von "+CHECK_DEFS.length+" Schritten sind erledigt. Arbeite die restlichen Punkte in Ruhe ab."; naBtn="Routine fortsetzen"; naView="sparplan"; }
-    else { naText="Alles erledigt: Positionen gepflegt, Ziel gesetzt und die Routine für diesen Monat ist vollständig. Diesen Monat ist nichts weiter zu tun."; naBtn="Portfolio ansehen"; naView="portfolio"; }
-    document.getElementById("nextActionText").textContent = naText;
-    var nab = document.getElementById("nextActionBtn");
-    nab.textContent = naBtn;
-    nab.onclick = function(){ if(naView==="portfolio" && state.positions.length===0){ goto("portfolio"); openForm(); } else { goto(naView); } };
-
-    /* Routine-Karte Dashboard */
-    document.getElementById("dashRoutineText").textContent = doneChecks===0 ? "Für diesen Monat ist noch nichts abgehakt." : (doneChecks===CHECK_DEFS.length ? "Routine für diesen Monat vollständig erledigt." : "Du bist dran: "+doneChecks+" von "+CHECK_DEFS.length+" Schritten erledigt.");
-    document.getElementById("dashRoutineBar").style.width = (doneChecks/CHECK_DEFS.length*100)+"%";
-    document.getElementById("dashRoutineCount").textContent = doneChecks+" von "+CHECK_DEFS.length+" Schritten erledigt";
-
-    /* KPIs */
-    document.getElementById("kpiValue").textContent = eur(t.value);
     document.getElementById("kpiCost").textContent = eur(t.cost);
     var gainEl = document.getElementById("kpiGain");
     gainEl.textContent = (t.gain>0?"+":"")+eur(t.gain);
     gainEl.style.color = state.positions.length===0 ? "" : (t.gain>=0 ? "var(--green)" : "var(--red)");
     var gp = document.getElementById("kpiGainPct");
-    if(t.cost>0){ var pct = t.gain/t.cost*100; gp.textContent = (pct>=0?"+":"")+pct.toFixed(1).replace(".",",")+" % gegenüber dem Kaufwert"; gp.className = "d "+(pct>=0?"pos":"neg"); }
+    if(t.cost>0){ var pct = t.gain/t.cost*100; gp.textContent = (pct>=0?"+":"")+pct.toFixed(1).replace(".",",")+" % seit Kauf"; gp.className = "d "+(pct>=0?"pos":"neg"); }
     else { gp.textContent = "Noch keine Daten"; gp.className="d neu"; }
     document.getElementById("kpiGoal").textContent = goal>0 ? eur(goal) : "–";
+    var zm=Number(state.settings.zielMonat)||0, zd=[];
+    if(state.settings.sparEnde) zd.push("bis "+monatText(state.settings.sparEnde));
+    if(zm>0) zd.push(eur(zm)+" netto/Monat");
+    document.getElementById("kpiGoalSub").textContent = zd.length ? zd.join(" · ") : "In den Einstellungen festlegen";
 
     /* Verteilung */
     var alloc = document.getElementById("allocBox");
     if(state.positions.length===0 || t.value<=0){
-      alloc.innerHTML = '<p class="small">Noch keine Positionen – die Verteilung erscheint, sobald du eine anlegst.</p>';
+      alloc.innerHTML = '<p class="small">Erscheint, sobald Positionen mit Kurs angelegt sind.</p>';
     } else {
       alloc.innerHTML = state.positions.map(function(p){
-        var v=(Number(p.shares)||0)*(Number(p.price)||0); var pct=v/t.value*100;
-        var target = Number(p.target)||0;
-        var hint = target>0 ? ' · Ziel '+String(target).replace(".",",")+' %' : '';
-        return '<div class="bar-row"><div class="bar-head"><b>'+esc(p.name)+'</b><span>'+pct.toFixed(1).replace(".",",")+' %'+hint+'</span></div><div class="bar-track"><div class="bar-fill" style="width:'+Math.max(2,pct)+'%"></div></div></div>';
+        var v=pWert(p), pc=v/t.value*100, target=Number(p.target)||0;
+        return '<div class="bar-row"><div class="bar-head"><b>'+esc(kurzName(p))+'</b><span>'+pct1(pc)+(target>0?' · Ziel '+pct1(target):'')+'</span></div><div class="bar-track"><div class="bar-fill" style="width:'+Math.max(2,pc)+'%"></div></div></div>';
       }).join("");
     }
 
-    /* Letzte Käufe (Dashboard) */
-    var dh = document.getElementById("dashHistoryBox");
-    if(state.history.length===0){ dh.innerHTML = '<p class="small">Noch keine Käufe eingetragen.</p>'; }
-    else {
-      dh.innerHTML = '<ul class="list">'+state.history.slice(0,4).map(function(h){
-        return '<li><div><div class="lt">'+esc(h.name)+'</div><div class="tiny">'+esc(h.date||"")+'</div></div><div class="lv">'+eur(h.amount)+'</div></li>';
-      }).join("")+'</ul>';
-    }
-
+    renderHeute(t);
+    renderKum();
     renderPositions(t);
-    renderPlan(t, doneChecks);
+    renderPlan(t);
     renderHistory();
+  }
+
+  /* Box „Heute" wie in RebalGold – ohne Depotwert und Gewinn (stehen schon oben) */
+  function renderHeute(t){
+    document.getElementById("heuteTitel").textContent = "Heute · "+(state.settings.depotName||"Mein Depot");
+    var box=document.getElementById("heuteBox");
+    if(!state.positions.length){ box.innerHTML='<p class="small">Erscheint, sobald Positionen angelegt sind.</p>'; return; }
+    var zeilen=[], mk=monthKey(new Date()), m=new Date().getMonth();
+    var vor=Object.keys(state.verlauf||{}).filter(function(k){ return k<mk; }).sort();
+    if(vor.length){
+      var vm=state.verlauf[vor[vor.length-1]], dl=t.value-vm.wert, dp=vm.wert>0?dl/vm.wert*100:0;
+      zeilen.push('<div class="kv"><span>Seit Ende '+MON_L[+vor[vor.length-1].slice(5,7)-1]+'</span><b class="'+(dl>=0?"pos":"neg")+'">'+vz(dl)+eur(Math.abs(dl))+' ('+pctVz(dp,1)+')</b></div>');
+    }
+    var z=zahlungen();
+    if(z.length){
+      var mon=z.filter(function(x){ return x.pay.slice(0,7)===mk; }).reduce(function(a,x){ return a+x.netto; },0);
+      zeilen.push('<div class="kv"><span>Netto-Ausschüttung '+MON_L[m]+'</span><b>'+eur(mon)+'</b></div>');
+      var heute=heuteISO(), n=z.filter(function(x){ return !x.nurMonat && x.pay>=heute; }).sort(function(a,b){ return a.pay<b.pay?-1:a.pay>b.pay?1:0; })[0];
+      zeilen.push('<div class="kv"><span>Nächste Zahlung</span><b>'+(n?esc(kurzName(n.p))+' · '+n.pay.slice(8,10)+'.'+n.pay.slice(5,7)+'. · '+eur(n.netto):'–')+'</b></div>');
+    } else {
+      zeilen.push('<div class="kv"><span>Ausschüttungen</span><b>keine Termine</b></div>');
+    }
+    var werte=kumuliert().map(function(x){ return x.wert; });
+    var hinweis = z.length && !(Number(state.settings.tax)>0) ? '<p class="small" style="margin-top:8px">Ohne Steuersatz in den Einstellungen sind die Beträge brutto.</p>' : (!z.length?'<p class="small" style="margin-top:8px">Termine kommen mit dem Import aus RebalGold 3.71.</p>':'');
+    box.innerHTML=zeilen.join("")+(werte.length>2?svgSpark(werte,"var(--blue)"):"")+hinweis;
+  }
+
+  /* Box „Kumuliert seit Start" – Wertentwicklung je Monat, verkettet (Modified Dietz) */
+  function renderKum(){
+    var box=document.getElementById("kumBox"), z=kumuliert();
+    if(!z.length){ box.innerHTML='<p class="small">Der erste Messpunkt wird gesetzt, sobald das Depot einen Wert hat.</p>'; return; }
+    var letzt=z[z.length-1], start=z[0];
+    var kopf = z.length>1
+      ? '<div class="big2 '+(letzt.kum>=0?"pos":"neg")+'">'+pctVz(letzt.kum*100,2)+'</div><p class="small" style="margin:2px 0 0">seit '+monLabel(start.k)+' · bereinigt um Einzahlungen, inkl. Ausschüttungen</p>'
+      : '<div class="big2">0,00 %</div><p class="small" style="margin:2px 0 0">Start '+monLabel(start.k)+' – die Kurve beginnt mit dem zweiten Monat.</p>';
+    var tabelle='<details class="fold" style="margin-top:12px"><summary><h3 style="margin:0">Monatswerte</h3></summary><div class="rtable-wrap"><table class="rtable"><thead><tr><th>Monat</th><th>Rendite</th><th>Seit Start</th></tr></thead><tbody>'
+      + z.slice().reverse().map(function(x){
+          return '<tr><td><b>'+monLabel(x.k)+' · '+eur(x.wert)+'</b><span class="sub">Einzahlung '+(x.f==null?'–':eur(x.f))+(x.d?' · Aussch. '+eur(x.d):'')+'</span></td>'
+            +'<td class="'+(x.r==null?'':x.r>=0?'pos':'neg')+'">'+(x.r==null?'Start':pctVz(x.r*100,2))+'</td><td><b>'+(x.r==null?'–':pctVz(x.kum*100,2))+'</b></td></tr>';
+        }).join("")
+      + '</tbody></table></div></details>';
+    box.innerHTML=kopf+(z.length>1?svgKurve(z):"")+tabelle;
   }
 
   function renderPositions(t){
     var grid = document.getElementById("posGrid");
     var empty = document.getElementById("posEmpty");
     empty.classList.toggle("hidden", state.positions.length>0);
+    var sp=sparplanRechnung(), kaufMap={};
+    if(sp) sp.rows.forEach(function(r){ kaufMap[r.p.id]=r.kauf; });
     grid.innerHTML = state.positions.map(function(p){
-      var v=(Number(p.shares)||0)*(Number(p.price)||0);
+      var v=pWert(p);
       var c=(Number(p.shares)||0)*(Number(p.buy)||0);
       var g=v-c; var pct = c>0 ? (g/c*100) : null;
       var share = t.value>0 ? (v/t.value*100) : 0;
       return '<article class="card pos-card">'
-        +'<div class="pos-top"><div class="pos-name">'+esc(p.name)+'</div><span class="pill blue">'+esc(p.type||"Sonstiges")+'</span></div>'
-        +(p.isin?'<div class="tiny">'+esc(p.isin)+'</div>':'')
+        +'<div class="pos-top"><div class="pos-name">'+esc(p.ticker||p.name)+'</div><span>'+(p.active===false?'<span class="pill">⏸ pausiert</span> ':'')+'<span class="pill blue">'+esc(p.type||"Sonstiges")+'</span></span></div>'
+        +'<div class="tiny">'+esc([p.ticker?String(p.name||""):"", p.isin||""].filter(Boolean).join(" · "))+'</div>'
         +'<div class="pos-value">'+eur(v)+'</div>'
         +'<div class="pos-meta">'
         +'<div><span class="k">Anteile</span>'+fmtNum.format(Number(p.shares)||0)+'</div>'
         +'<div><span class="k">Aktueller Kurs</span>'+eur(p.price)+'</div>'
         +'<div><span class="k">Kaufkurs</span>'+eur(p.buy)+'</div>'
         +'<div><span class="k">Gewinn / Verlust</span><span class="'+(g>=0?"pos":"neg")+'">'+(g>0?"+":"")+eur(g)+(pct!==null?' ('+pct.toFixed(1).replace(".",",")+' %)':'')+'</span></div>'
-        +'<div><span class="k">Sparrate / Monat</span>'+eur(p.rate)+'</div>'
-        +'<div><span class="k">Anteil am Depot</span>'+share.toFixed(1).replace(".",",")+' %'+(Number(p.target)>0?' · Ziel '+String(p.target).replace(".",",")+' %':'')+'</div>'
+        +'<div><span class="k">Anteil · Ziel</span>'+pct1(share)+(Number(p.target)>0?' · '+pct1(Number(p.target)):'')+'</div>'
+        +'<div><span class="k">Sparplan diesen Monat</span>'+(p.active===false?'pausiert':eur(kaufMap[p.id]||0))+'</div>'
         +'</div>'
         +'<div class="pos-actions"><button class="btn ghost small" type="button" data-edit="'+p.id+'">Bearbeiten</button>'
         +'<button class="btn danger small" type="button" data-del="'+p.id+'">Löschen</button></div>'
@@ -684,13 +803,13 @@
     });
   }
 
-  function renderPlan(t, doneChecks){
+  function renderPlan(t){
+    var doneChecks = CHECK_DEFS.filter(function(c){ return state.checks[c.id]; }).length;
     var now = new Date();
-    var monthName = now.toLocaleDateString("de-DE",{month:"long", year:"numeric"});
-    document.getElementById("planMonthLabel").textContent = "Sparplan · "+monthName;
+    document.getElementById("planMonthLabel").textContent = "Sparplan · "+MON_L[now.getMonth()]+" "+now.getFullYear();
     document.getElementById("planTotal").innerHTML = eur(t.rate)+' <span style="font-size:20px;font-weight:600;opacity:.85">/ Monat</span>';
-    var active = state.positions.filter(function(p){ return (Number(p.rate)||0)>0; });
-    document.getElementById("planActive").textContent = String(active.length);
+    var sp=sparplanRechnung();
+    document.getElementById("planActive").textContent = String(sp ? sp.rows.filter(function(r){ return r.kauf>=0.005; }).length : 0);
     document.getElementById("planRoutine").textContent = doneChecks+" / "+CHECK_DEFS.length;
     var bought = state.history.reduce(function(s,h){ return s+(Number(h.amount)||0); },0);
     document.getElementById("planBought").textContent = eur(bought);
@@ -705,21 +824,16 @@
       var span=document.createElement("span"); span.textContent=c.label; if(cb.checked) span.className="done";
       lab.appendChild(cb); lab.appendChild(span); li.appendChild(lab); cl.appendChild(li);
     });
-
-    var box=document.getElementById("planListBox");
-    if(active.length===0){ box.innerHTML='<p class="small">Noch keine Sparraten hinterlegt. Lege im Portfolio bei einer Position eine monatliche Sparrate fest.</p>'; }
-    else {
-      box.innerHTML='<ul class="list">'+active.map(function(p){
-        return '<li><div><div class="lt">'+esc(p.name)+'</div><div class="tiny">'+esc(p.type||"")+'</div></div><div class="lv">'+eur(p.rate)+'</div></li>';
-      }).join("")+'</ul>';
-    }
+    renderSparplan(sp);
+    renderVoll();
   }
 
   function renderHistory(){
     var box=document.getElementById("histBox");
+    document.getElementById("histCount").textContent = state.history.length ? state.history.length+" · "+eur(state.history.reduce(function(s,h){ return s+(Number(h.amount)||0); },0)) : "";
     if(state.history.length===0){ box.innerHTML='<p class="small">Noch keine Käufe eingetragen.</p>'; return; }
     box.innerHTML='<ul class="list">'+state.history.map(function(h){
-      return '<li><div><div class="lt">'+esc(h.name)+'</div><div class="tiny">'+esc(h.date||"")+'</div></div><div style="display:flex;align-items:center;gap:10px"><span class="lv">'+eur(h.amount)+'</span><button class="icon-btn" type="button" data-hdel="'+h.id+'" aria-label="Eintrag löschen">×</button></div></li>';
+      return '<li><div><div class="lt">'+esc(h.name)+'</div><div class="tiny">'+esc(h.date?h.date.split("-").reverse().join("."):"")+'</div></div><div style="display:flex;align-items:center;gap:10px"><span class="lv">'+eur(h.amount)+'</span><button class="icon-btn" type="button" data-hdel="'+h.id+'" aria-label="Eintrag löschen">×</button></div></li>';
     }).join("")+'</ul>';
     box.querySelectorAll("[data-hdel]").forEach(function(b){
       b.addEventListener("click", function(){
@@ -750,11 +864,11 @@
     document.getElementById("fName").value=p.name||"";
     document.getElementById("fIsin").value=p.isin||"";
     document.getElementById("fType").value=p.type||"ETF";
-    document.getElementById("fShares").value=p.shares||"";
-    document.getElementById("fPrice").value=p.price||"";
-    document.getElementById("fBuy").value=p.buy||"";
-    document.getElementById("fRate").value=p.rate||"";
-    document.getElementById("fTarget").value=p.target||"";
+    document.getElementById("fShares").value=p.shares?runde(p.shares,6):"";
+    document.getElementById("fPrice").value=p.price?runde(p.price,4):"";
+    document.getElementById("fBuy").value=p.buy?runde(p.buy,4):"";
+    document.getElementById("fTarget").value=p.target?runde(p.target,2):"";
+    document.getElementById("fActive").checked = p.active!==false;
     document.getElementById("posFormTitle").textContent="Position bearbeiten";
     document.getElementById("posSaveBtn").textContent="Änderungen speichern";
     goto("portfolio"); openForm();
@@ -771,7 +885,8 @@
       name:name,
       isin:document.getElementById("fIsin").value.trim(),
       type:document.getElementById("fType").value,
-      shares:num("fShares"), price:num("fPrice"), buy:num("fBuy"), rate:num("fRate"), target:num("fTarget")
+      shares:runde(num("fShares"),6), price:runde(num("fPrice"),4), buy:runde(num("fBuy"),4), target:runde(num("fTarget"),2),
+      active:document.getElementById("fActive").checked
     };
     if(editingId){
       state.positions = state.positions.map(function(p){ return p.id===editingId ? Object.assign({}, p, data) : p; });
@@ -786,7 +901,7 @@
   document.getElementById("histForm").addEventListener("submit", function(e){
     e.preventDefault();
     var name=document.getElementById("hName").value.trim();
-    var amount=num("hAmount");
+    var amount=runde(num("hAmount"),2);
     if(!name || amount<=0) return;
     var d=document.getElementById("hDate").value || new Date().toISOString().slice(0,10);
     state.history.unshift({id:uid(), date:d, name:name, amount:amount});
@@ -797,20 +912,285 @@
   function fillSettings(){
     document.getElementById("sDepotName").value = state.settings.depotName||"";
     document.getElementById("sGoal").value = state.settings.goal||"";
-    document.getElementById("sWishRate").value = state.settings.wishRate||"";
+    document.getElementById("sWishRate").value = state.settings.sparrate||"";
     document.getElementById("sAllowance").value = state.settings.allowance||"";
     document.getElementById("sTax").value = state.settings.tax||"";
+    document.getElementById("sSparEnde").value = state.settings.sparEnde||"";
+    document.getElementById("sZielMonat").value = state.settings.zielMonat||"";
   }
   document.getElementById("settingsForm").addEventListener("submit", function(e){
     e.preventDefault();
-    state.settings = {
-      design: state.settings.design || "cockpit",
+    var se=document.getElementById("sSparEnde").value.trim();
+    state.settings = Object.assign({}, state.settings, {
       depotName: document.getElementById("sDepotName").value.trim(),
-      goal: num("sGoal"), wishRate: num("sWishRate"), allowance: num("sAllowance"), tax: num("sTax")
-    };
+      goal: num("sGoal"), sparrate: runde(num("sWishRate"),2), wishRate: runde(num("sWishRate"),2), allowance: num("sAllowance"), tax: num("sTax"),
+      sparEnde: /^\d{4}-\d{2}$/.test(se) ? se : "", zielMonat: num("sZielMonat")
+    });
     save(); render();
     var m=document.getElementById("settingsMsg"); m.classList.remove("hidden");
     setTimeout(function(){ m.classList.add("hidden"); }, 4000);
+  });
+
+  /* ---------- Rebalancing (Logik wie RebalGold v3.68+) ----------
+     Buy-Only: Basis T = Wert der aktiven Positionen (oder des Gesamtdepots inkl. pausierter).
+     Zielgewicht je aktiver Position = target / Summe der aktiven targets × 100.
+     Kauf_i = max(0, Ziel_i × (T + Betrag) − Wert_i); uebersteigt die Summe den Betrag, wird anteilig gekuerzt.
+     Mit Verkaeufen: diff_i = Ziel_i × T_aktiv − Wert_i; pausierte Positionen werden nicht angefasst. */
+  function monatText(k){ var m=String(k||"").match(/^(\d{4})-(\d{2})$/); return m ? m[2]+"/"+m[1] : String(k||""); }
+  function pWert(p){ return (Number(p.shares)||0)*(Number(p.price)||0); }
+  function istAktiv(p){ return p.active!==false; }
+  function kurzName(p){ return p.ticker || p.name || p.isin || "Position"; }
+  function pct1(v){ return (Math.round(v*10)/10).toFixed(1).replace(".",",")+" %"; }
+  function rbBasis(positions, basis){
+    var ap=positions.filter(istAktiv);
+    var tA=ap.reduce(function(s,p){ return s+pWert(p); },0);
+    var tAll=positions.reduce(function(s,p){ return s+pWert(p); },0);
+    var sumRaw=ap.reduce(function(s,p){ return s+(Number(p.target)||0); },0);
+    return { ap:ap, tA:tA, t:(basis==="gesamt"?tAll:tA), sumRaw:sumRaw };
+  }
+  function rbZiel(p,b){ return b.sumRaw>0 ? (Number(p.target)||0)/b.sumRaw*100 : 0; }
+  function buyOnlyRechnung(positions, basis, betrag){
+    var b=rbBasis(positions, basis), tNew=b.t+betrag;
+    var rows=b.ap.map(function(p){
+      var ziel=rbZiel(p,b), ist=b.t>0?pWert(p)/b.t*100:0;
+      return { p:p, ziel:ziel, ist:ist, kauf:Math.max(0, ziel/100*tNew - pWert(p)) };
+    });
+    var sum=rows.reduce(function(s,r){ return s+r.kauf; },0);
+    var f=(sum>betrag && sum>0) ? betrag/sum : 1;
+    rows.forEach(function(r){ r.kauf*=f; r.stk=(Number(r.p.price)||0)>0 ? r.kauf/Number(r.p.price) : null; r.nachher=tNew>0?(pWert(r.p)+r.kauf)/tNew*100:0; });
+    var need=b.t; b.ap.forEach(function(p){ var z=rbZiel(p,b); if(z>0) need=Math.max(need, pWert(p)/(z/100)); });
+    return { b:b, rows:rows, mindest:Math.max(0, need-b.t) };
+  }
+  function vollRechnung(positions){
+    var b=rbBasis(positions,"aktiv");
+    var rows=b.ap.map(function(p){
+      var ziel=rbZiel(p,b), ist=b.tA>0?pWert(p)/b.tA*100:0, diff=ziel/100*b.tA - pWert(p);
+      var pr=Number(p.price)||0, stk=pr>0?Math.abs(diff)/pr:null;
+      var gewinn = diff<0 && stk!==null ? stk*(pr-(Number(p.buy)||0)) : 0;
+      return { p:p, ziel:ziel, ist:ist, diff:diff, stk:stk, gewinn:gewinn };
+    });
+    return { b:b, rows:rows };
+  }
+  /* Rundung auf Cent, Rest auf die groesste Rate – die Summe entspricht exakt dem Betrag (wie RebalGold) */
+  function ratenAusRechnung(rows, betrag){
+    var raten={}; rows.forEach(function(r){ raten[r.p.id]=Math.round(r.kauf*100)/100; });
+    var summe=Object.keys(raten).reduce(function(s,k){ return s+raten[k]; },0);
+    var diff=Math.round((Math.min(betrag, rows.reduce(function(s,r){return s+r.kauf;},0))-summe)*100)/100;
+    if(diff){ var k=Object.keys(raten).sort(function(a,c){ return raten[c]-raten[a]; })[0]; if(k) raten[k]=Math.round((raten[k]+diff)*100)/100; }
+    return raten;
+  }
+  function ampel(d){
+    var a=Math.abs(d), cls=a<2?"ok":a<5?"mid":"hi", sym=a<2?"✓":(d>0?"▲":"▼");
+    return '<span class="amp '+cls+'">'+sym+' '+(d>0?"+":d<0?"−":"")+(Math.round(Math.abs(d)*10)/10).toFixed(1).replace(".",",")+'</span>';
+  }
+  /* Sparplan = Buy-Only der Depot-Sparrate, wird bei jeder Aenderung automatisch neu gerechnet (wie RebalGold) */
+  function sparplanRechnung(){
+    var sr=Number(state.settings.sparrate)||0, basis=state.settings.rebalBase==="gesamt"?"gesamt":"aktiv";
+    var b=rbBasis(state.positions, basis);
+    if(!state.positions.length || !b.ap.length || b.sumRaw<=0) return null;
+    var r=buyOnlyRechnung(state.positions, basis, sr);
+    var raten=ratenAusRechnung(r.rows, sr);
+    r.rows.forEach(function(x){ x.kauf=raten[x.p.id]||0; x.stk=(Number(x.p.price)||0)>0?x.kauf/Number(x.p.price):null; });
+    r.betrag=sr; r.basis=basis; return r;
+  }
+  function rbHinweise(basis){
+    var pos=state.positions, b0=rbBasis(pos, basis), h=[];
+    if(Math.abs(b0.sumRaw-100)>0.05) h.push("Zielanteile der aktiven Positionen ergeben "+pct1(b0.sumRaw)+" – gerechnet wird anteilig auf 100 %.");
+    var ohneKurs=b0.ap.filter(function(p){ return !(Number(p.price)>0); }).map(kurzName);
+    if(ohneKurs.length) h.push("Kein Kurs bei "+ohneKurs.join(", ")+" – Wert gilt als 0 €.");
+    var pausiert=pos.filter(function(p){ return !istAktiv(p); }).map(kurzName);
+    if(pausiert.length) h.push("Pausiert: "+pausiert.join(", ")+".");
+    return h.length ? '<p class="small" style="margin-top:10px">'+h.map(esc).join("<br>")+'</p>' : "";
+  }
+  function renderSparplan(r){
+    var basis=state.settings.rebalBase==="gesamt"?"gesamt":"aktiv";
+    document.querySelectorAll("#rbBasisSeg [data-rbbasis]").forEach(function(x){ x.setAttribute("aria-checked", x.getAttribute("data-rbbasis")===basis?"true":"false"); });
+    var inp=document.getElementById("spRate");
+    if(document.activeElement!==inp) inp.value = (Number(state.settings.sparrate)||0)>0 ? state.settings.sparrate : "";
+    document.getElementById("spTitel").textContent="Buy-Only-Verteilung";
+    var box=document.getElementById("spBox");
+    if(!state.positions.length){ box.innerHTML='<p class="small" style="margin-top:12px">Noch keine Positionen.</p>'; return; }
+    if(!r){ box.innerHTML='<p class="msg warn">Mindestens eine aktive Position braucht einen Zielanteil über 0 %.</p>'; return; }
+    if(!(r.betrag>0)){ box.innerHTML='<p class="small" style="margin-top:12px">Sparrate eintragen – die Verteilung erscheint sofort.</p>'+rbHinweise(basis); return; }
+    var summe=r.rows.reduce(function(s,x){ return s+x.kauf; },0);
+    box.innerHTML='<div class="rtable-wrap"><table class="rtable"><thead><tr><th>Position · Ist → Ziel</th><th>Abw. pp</th><th>Kauf</th></tr></thead><tbody>'
+      + r.rows.map(function(x){
+          return '<tr><td><b>'+esc(kurzName(x.p))+'</b><span class="sub">'+pct1(x.ist)+' → '+pct1(x.ziel)+'</span></td>'
+            +'<td>'+ampel(x.ist-x.ziel)+'<span class="sub">danach '+pct1(x.nachher)+'</span></td>'
+            +'<td><b>'+eur(x.kauf)+'</b><span class="sub">'+(x.stk!==null?fmtNum.format(Math.round(x.stk*10000)/10000)+' Stk.':'Kurs fehlt')+'</span></td></tr>';
+        }).join("")
+      + '<tr class="sum"><td>Summe</td><td></td><td>'+eur(summe)+'</td></tr></tbody></table></div>'
+      + '<div style="margin-top:8px"><div class="kv"><span>Rechenbasis</span><b>'+(basis==="gesamt"?"Gesamtdepot":"Aktive")+' · '+eur(r.b.t)+'</b></div>'
+      + '<div class="kv"><span>Vollständiger Ausgleich ohne Verkauf ab</span><b>'+eur(r.mindest)+'</b></div>'
+      + (summe<r.betrag-0.005?'<div class="kv"><span>Nicht verteilt</span><b>'+eur(r.betrag-summe)+'</b></div>':'')+'</div>'
+      + rbHinweise(basis);
+  }
+  function renderVoll(){
+    var box=document.getElementById("vollBox"), pos=state.positions, b0=rbBasis(pos,"aktiv");
+    if(!pos.length || !b0.ap.length || b0.sumRaw<=0){ box.innerHTML='<p class="small">Braucht aktive Positionen mit Zielanteil.</p>'; return; }
+    var v=vollRechnung(pos), kauf=0, verk=0, gew=0;
+    v.rows.forEach(function(x){ if(x.diff>0) kauf+=x.diff; else { verk+=-x.diff; gew+=x.gewinn; } });
+    box.innerHTML='<div class="rtable-wrap" style="margin-top:0"><table class="rtable"><thead><tr><th>Position · Ist → Ziel</th><th>Abw. pp</th><th>Betrag</th></tr></thead><tbody>'
+      + v.rows.map(function(x){
+          var kaufen=x.diff>0.005, verkaufen=x.diff<-0.005;
+          return '<tr><td><b>'+esc(kurzName(x.p))+'</b><span class="sub">'+pct1(x.ist)+' → '+pct1(x.ziel)+'</span></td>'
+            +'<td>'+ampel(x.ist-x.ziel)+'</td>'
+            +'<td><b class="'+(kaufen?"pos":verkaufen?"neg":"")+'">'+(kaufen?"+":verkaufen?"−":"")+eur(Math.abs(x.diff))+'</b><span class="sub">'+(kaufen?"Kauf · ":verkaufen?"Verkauf · ":"")+(x.stk!==null?fmtNum.format(Math.round(x.stk*100)/100)+' Stk.':'Kurs fehlt')+'</span>'+(verkaufen&&x.gewinn?'<span class="sub">Gewinn '+eur(x.gewinn)+'</span>':'')+'</td></tr>';
+        }).join("")
+      + '</tbody></table></div>'
+      + '<div style="margin-top:8px"><div class="kv"><span>Käufe</span><b class="pos">'+eur(kauf)+'</b></div>'
+      + '<div class="kv"><span>Verkäufe</span><b class="neg">'+eur(verk)+'</b></div>'
+      + '<div class="kv"><span>Realisierter Gewinn (vor Steuern)</span><b>'+eur(gew)+'</b></div></div>'
+      + rbHinweise("aktiv");
+  }
+  document.querySelectorAll("#rbBasisSeg [data-rbbasis]").forEach(function(x){ x.addEventListener("click", function(){ state.settings.rebalBase=x.getAttribute("data-rbbasis"); save(); render(); }); });
+  document.getElementById("spRate").addEventListener("input", function(){
+    var v=num("spRate"); state.settings.sparrate=Math.round(v*100)/100; state.settings.wishRate=state.settings.sparrate;
+    save(); render();
+  });
+
+  /* ---------- Trade-Republic-CSV (Transaktionsexport, wie RebalGold) ----------
+     Spalten: date, type, symbol (= ISIN), shares, price, amount, tax. Bei SELL ist shares negativ. */
+  var CSV_DATEN=null;
+  function csvZeile(z, trenner){
+    var out=[], feld="", inQ=false;
+    for(var i=0;i<z.length;i++){
+      var c=z[i];
+      if(c==='"'){ if(inQ && z[i+1]==='"'){ feld+='"'; i++; } else inQ=!inQ; }
+      else if(c===trenner && !inQ){ out.push(feld); feld=""; }
+      else feld+=c;
+    }
+    out.push(feld); return out;
+  }
+  function parseTransaktionsCSV(t){
+    var zeilen=String(t||"").replace(/^﻿/,"").split(/\r?\n/).filter(function(z){ return z.trim(); });
+    if(zeilen.length<2) return [];
+    var trenner = (zeilen[0].split(";").length > zeilen[0].split(",").length) ? ";" : ",";
+    var kopf=csvZeile(zeilen[0],trenner).map(function(x){ return x.trim().toLowerCase(); });
+    var iD=kopf.indexOf("date"), iT=kopf.indexOf("type"), iS=kopf.indexOf("symbol"), iA=kopf.indexOf("shares"), iP=kopf.indexOf("price"), iB=kopf.indexOf("amount"), iX=kopf.indexOf("tax");
+    if(iD<0||iT<0||iS<0) return [];
+    var zz=function(v){ var s=String(v==null?"":v).trim(); if(trenner===";") s=s.replace(/\./g,"").replace(",","."); var n=parseFloat(s); return isFinite(n)?n:0; };
+    var out=[];
+    for(var i=1;i<zeilen.length;i++){
+      var f=csvZeile(zeilen[i],trenner);
+      var isin=String(f[iS]||"").trim().toUpperCase();
+      if(!/^[A-Z]{2}[A-Z0-9]{9}[0-9]$/.test(isin)) continue;
+      var datum=String(f[iD]||"").trim().slice(0,10);
+      if(!/^\d{4}-\d{2}-\d{2}$/.test(datum)) continue;
+      var typ=String(f[iT]||"").trim().toUpperCase();
+      var stk=zz(f[iA]), kurs=zz(f[iP]), betrag=zz(f[iB]), steuer=Math.abs(zz(f[iX]));
+      if(typ==="BUY"||typ==="BENEFITS_SAVEBACK"||(typ==="FREE_RECEIPT"&&kurs>0)){ if(stk>0&&kurs>0) out.push({datum:datum,isin:isin,a:stk,b:kurs,typ:"kauf"}); }
+      else if(typ==="SELL"){ if(stk<0&&kurs>0) out.push({datum:datum,isin:isin,a:Math.abs(stk),b:kurs,typ:"verkauf"}); }
+      else if(typ==="DIVIDEND"||typ==="DISTRIBUTION"){ if(betrag>0) out.push({datum:datum,isin:isin,a:betrag,steuer:steuer,typ:"div"}); }
+    }
+    return out;
+  }
+  function csvMeldung(text, ok){ var m=document.getElementById("csvMsg"); m.textContent=text; m.className="msg "+(ok?"ok":"warn"); }
+  function posMitIsin(isin){ return state.positions.filter(function(p){ return String(p.isin||"").trim().toUpperCase()===isin; }); }
+  /* FIFO ueber die komplette Historie: Reststueck und Durchschnitts-Einstand der verbliebenen Lose */
+  function fifoBestand(bew){
+    var lose=[];
+    bew.slice().sort(function(a,b){ return a.datum<b.datum?-1:a.datum>b.datum?1:(a.typ==="verkauf"?1:0)-(b.typ==="verkauf"?1:0); }).forEach(function(x){
+      if(x.typ==="kauf"){ lose.push({stk:x.a, kurs:x.b}); return; }
+      var rest=x.a;
+      for(var i=0;i<lose.length && rest>1e-12;i++){ var n=Math.min(lose[i].stk,rest); lose[i].stk-=n; rest-=n; }
+    });
+    var stk=lose.reduce(function(s,l){ return s+l.stk; },0);
+    var kosten=lose.reduce(function(s,l){ return s+l.stk*l.kurs; },0);
+    return { stk:Math.round(stk*1e6)/1e6, einstand: stk>1e-9 ? kosten/stk : 0 };
+  }
+  function histSchluessel(h){ return (h.date||"")+"|"+(h.isin||"")+"|"+(Math.round((Number(h.shares)||0)*1e4)/1e4); }
+  function renderCSV(){
+    var box=document.getElementById("csvBox");
+    if(!CSV_DATEN){ box.innerHTML=""; return; }
+    var r=CSV_DATEN.r;
+    var k=r.filter(function(x){ return x.typ==="kauf"; }), v=r.filter(function(x){ return x.typ==="verkauf"; }), d=r.filter(function(x){ return x.typ==="div"; });
+    var isins=[]; r.forEach(function(x){ if(isins.indexOf(x.isin)<0) isins.push(x.isin); });
+    var bekannt=isins.filter(function(i){ return posMitIsin(i).length; }), unbek=isins.filter(function(i){ return !posMitIsin(i).length; });
+    var vorhanden={}; state.history.forEach(function(h){ vorhanden[histSchluessel(h)]=1; });
+    var neueKaeufe=k.filter(function(x){ return !vorhanden[x.datum+"|"+x.isin+"|"+(Math.round(x.a*1e4)/1e4)]; }).length;
+    var divVorh={}; (state.divEingang||[]).forEach(function(e){ divVorh[e.datum+"|"+e.isin+"|"+Math.round((Number(e.brutto)||0)*100)]=1; });
+    var divBr=function(x){ return (state.settings.importArt==="netto" && x.steuer>0) ? x.a+x.steuer : x.a; };
+    var neueDivs=d.filter(function(x){ return !divVorh[x.datum+"|"+x.isin+"|"+Math.round(divBr(x)*100)]; }).length;
+    var daten=r.map(function(x){ return x.datum; }).sort();
+    var jahr=String(new Date().getFullYear());
+    var divJahr=d.filter(function(x){ return x.datum.slice(0,4)===jahr; }).reduce(function(s,x){ return s+x.a-x.steuer; },0);
+    var aenderungen=bekannt.map(function(isin){
+      var f=fifoBestand(r.filter(function(x){ return x.isin===isin && x.typ!=="div"; }));
+      var p=posMitIsin(isin)[0];
+      return { isin:isin, name:kurzName(p), alt:Number(p.shares)||0, neu:f.stk, einstand:f.einstand };
+    });
+    var neuAnlegen=unbek.map(function(isin){
+      var f=fifoBestand(r.filter(function(x){ return x.isin===isin && x.typ!=="div"; }));
+      var last=r.filter(function(x){ return x.isin===isin && x.b>0; }).sort(function(a,b){ return a.datum<b.datum?1:-1; })[0];
+      return { isin:isin, neu:f.stk, einstand:f.einstand, kurs:last?last.b:0 };
+    }).filter(function(x){ return x.neu>1e-6; });
+    box.innerHTML='<div style="margin-top:12px">'
+      +'<div class="kv"><span>Datei</span><b>'+esc(CSV_DATEN.name)+'</b></div>'
+      +'<div class="kv"><span>Zeitraum</span><b>'+esc(daten[0])+' bis '+esc(daten[daten.length-1])+'</b></div>'
+      +'<div class="kv"><span>Käufe · Verkäufe · Ausschüttungen</span><b>'+k.length+' · '+v.length+' · '+d.length+'</b></div>'
+      +'<div class="kv"><span>Ausschüttungen '+jahr+' (netto laut Datei)</span><b>'+eur(divJahr)+'</b></div>'
+      +'<div class="kv"><span>ISIN im Portfolio · unbekannt</span><b>'+bekannt.length+' · '+unbek.length+'</b></div>'
+      +'</div>'
+      +'<h3 style="margin-top:16px">1 · Käufe und Ausschüttungen ergänzen</h3>'
+      +'<p class="small">Nur fehlende Einträge, Bestände bleiben – für den Monatsexport.</p>'
+      +'<div class="form-actions" style="margin-top:6px"><button class="btn blue" type="button" id="csvKaeufeBtn"'+(neueKaeufe||neueDivs?'':' disabled')+'>'+neueKaeufe+' Käufe · '+neueDivs+' Ausschüttungen übernehmen</button></div>'
+      +'<h3 style="margin-top:18px">2 · Bestände neu aufbauen</h3>'
+      +'<p class="small">Nur mit dem <b>vollständigen</b> Export: Stückzahl und Kaufkurs (FIFO) aus allen Käufen und Verkäufen.</p>'
+      +(aenderungen.length?'<div class="rtable-wrap"><table class="rtable"><thead><tr><th>Position</th><th>Stück neu</th><th>Kaufkurs neu</th></tr></thead><tbody>'
+        +aenderungen.map(function(x){ var gleich=Math.abs(x.alt-x.neu)<1e-6; return '<tr><td><b>'+esc(x.name)+'</b><span class="sub">'+esc(x.isin)+'</span></td><td><b class="'+(gleich?"":"neg")+'">'+fmtNum.format(x.neu)+'</b><span class="sub">'+(gleich?'unverändert':'bisher '+fmtNum.format(x.alt))+'</span></td><td>'+eur(x.einstand)+'</td></tr>'; }).join("")
+        +'</tbody></table></div>':'<p class="small">Keine ISIN aus der Datei liegt in deinem Portfolio.</p>')
+      +(neuAnlegen.length?'<label class="check-inline" style="margin-top:8px"><input type="checkbox" id="csvNeuAnlegen" /> '+neuAnlegen.length+' unbekannte ISIN mit Bestand als neue Position anlegen (Name = ISIN, Kurs = letzter Handelskurs, Ziel 0 %)</label>':'')
+      +'<div class="form-actions" style="margin-top:6px"><button class="btn primary" type="button" id="csvBestandBtn"'+(aenderungen.length||neuAnlegen.length?'':' disabled')+'>Bestände neu aufbauen</button></div>';
+    CSV_DATEN.aenderungen=aenderungen; CSV_DATEN.neuAnlegen=neuAnlegen;
+    var kb=document.getElementById("csvKaeufeBtn");
+    if(kb) kb.addEventListener("click", function(){
+      var vorh={}; state.history.forEach(function(h){ vorh[histSchluessel(h)]=1; });
+      var n=0;
+      k.forEach(function(x){
+        var key=x.datum+"|"+x.isin+"|"+(Math.round(x.a*1e4)/1e4);
+        if(vorh[key]) return; vorh[key]=1;
+        var p=posMitIsin(x.isin)[0];
+        state.history.push({ id:uid(), date:x.datum, name:(p?kurzName(p):x.isin)+" · Kauf", amount:Math.round(x.a*x.b*100)/100, isin:x.isin, shares:x.a, src:"csv" });
+        n++;
+      });
+      state.history.sort(function(a,b){ return a.date<b.date?1:a.date>b.date?-1:0; });
+      var dv={}, nd=0; (state.divEingang||[]).forEach(function(e){ dv[e.datum+"|"+e.isin+"|"+Math.round((Number(e.brutto)||0)*100)]=1; });
+      d.forEach(function(x){ var br=divBr(x), key=x.datum+"|"+x.isin+"|"+Math.round(br*100); if(dv[key]) return; dv[key]=1; state.divEingang.push({ datum:x.datum, isin:x.isin, brutto:br, steuer:x.steuer }); nd++; });
+      save(); render(); renderCSV();
+      csvMeldung(n+" Käufe und "+nd+" Ausschüttungen übernommen.", true);
+    });
+    var bb=document.getElementById("csvBestandBtn");
+    if(bb) bb.addEventListener("click", function(){
+      if(bb.getAttribute("data-confirm")!=="1"){
+        bb.setAttribute("data-confirm","1"); bb.textContent="Stückzahlen ersetzen? Erneut tippen";
+        setTimeout(function(){ if(document.body.contains(bb)){ bb.removeAttribute("data-confirm"); bb.textContent="Bestände neu aufbauen"; } }, 4000);
+        return;
+      }
+      var n=0;
+      CSV_DATEN.aenderungen.forEach(function(x){
+        posMitIsin(x.isin).forEach(function(p){ p.shares=runde(x.neu,6); if(x.einstand>0) p.buy=runde(x.einstand,4); n++; });
+      });
+      var cb=document.getElementById("csvNeuAnlegen"), neu=0;
+      if(cb && cb.checked) CSV_DATEN.neuAnlegen.forEach(function(x){
+        state.positions.push({ id:uid(), name:x.isin, isin:x.isin, type:"ETF", shares:runde(x.neu,6), price:runde(x.kurs,4), buy:runde(x.einstand,4), target:0, active:true });
+        neu++;
+      });
+      save(); render(); renderCSV();
+      csvMeldung(n+" Positionen aus der CSV neu aufgebaut"+(neu?", "+neu+" neu angelegt":"")+". Kurse bitte im Portfolio aktualisieren.", true);
+    });
+  }
+  document.getElementById("csvFile").addEventListener("change", function(e){
+    var file=e.target.files[0]; if(!file) return;
+    var reader=new FileReader();
+    reader.onerror=function(){ csvMeldung("Die Datei ließ sich nicht öffnen. Liegt sie nur in iCloud? Dann zuerst in der Dateien-App laden.", false); e.target.value=""; };
+    reader.onload=function(){
+      var r=parseTransaktionsCSV(reader.result);
+      if(!r.length){ CSV_DATEN=null; renderCSV(); csvMeldung("„"+file.name+"“ ist kein gültiger Transaktionsexport. Erwartet werden die Spalten date, type, symbol, shares, price.", false); }
+      else { CSV_DATEN={ name:file.name, r:r }; renderCSV(); csvMeldung("„"+file.name+"“ gelesen: "+r.length+" Buchungen. Wähle unten, was übernommen werden soll.", true); }
+      e.target.value="";
+    };
+    reader.readAsText(file, "utf-8");
   });
 
   /* ---------- Erscheinungsbild ---------- */
@@ -868,10 +1248,11 @@
     flash("exportMsg","JSON-Backup heruntergeladen. Bewahre es sicher auf – damit stellst du deine Daten auf einem anderen Gerät wieder her.");
   });
   document.getElementById("exportCsvBtn").addEventListener("click", function(){
-    var rows=[["Name","ISIN/WKN","Typ","Anteile","Kaufkurs","Aktueller Kurs","Wert","Sparrate","Zielanteil %"].join(";")];
+    var sp=sparplanRechnung(), km={}; if(sp) sp.rows.forEach(function(r){ km[r.p.id]=r.kauf; });
+    var rows=[["Name","Kürzel","ISIN/WKN","Typ","Anteile","Kaufkurs","Aktueller Kurs","Wert","Sparplan diesen Monat","Zielanteil %","Aktiv"].join(";")];
     state.positions.forEach(function(p){
       var v=(Number(p.shares)||0)*(Number(p.price)||0);
-      rows.push([p.name,p.isin||"",p.type||"",String(p.shares||0).replace(".",","),String(p.buy||0).replace(".",","),String(p.price||0).replace(".",","),v.toFixed(2).replace(".",","),String(p.rate||0).replace(".",","),String(p.target||0).replace(".",",")].map(function(x){ return '"'+String(x).replace(/"/g,'""')+'"'; }).join(";"));
+      rows.push([p.name,p.ticker||"",p.isin||"",p.type||"",String(p.shares||0).replace(".",","),String(p.buy||0).replace(".",","),String(p.price||0).replace(".",","),v.toFixed(2).replace(".",","),(km[p.id]||0).toFixed(2).replace(".",","),String(p.target||0).replace(".",","),p.active===false?"nein":"ja"].map(function(x){ return '"'+String(x).replace(/"/g,'""')+'"'; }).join(";"));
     });
     download("rg-4-0-positionen.csv", "\ufeff"+rows.join("\n"), "text/csv;charset=utf-8");
     flash("exportMsg","CSV mit deinen Positionen heruntergeladen.");
@@ -886,33 +1267,78 @@
   function zahl(v){ var n=parseFloat(String(v==null?"":v).replace(",", ".")); return isFinite(n)?n:0; }
   function istDatum(v){ return /^\d{4}-\d{2}-\d{2}/.test(String(v||"")); }
   function rgWert(pf){ return (pf.positions||[]).reduce(function(a,p){ return a+zahl(p.stueck)*zahl(p.kurs); },0); }
-  function rgUebernehmen(pf){
-    var pos=[], hist=[];
+  function rgUebernehmen(pf, roh){
+    roh=roh||{};
+    var ze=roh.zielExport||null, prog=roh.prog||{}, passt=!!ze && (!ze.depot || ze.depot===pf.name);
+    var aus=(ze && ze.ausschuettung) || {}, jahr=new Date().getFullYear(), pos=[], hist=[], isins={};
     (pf.positions||[]).forEach(function(p){
       var stk=zahl(p.stueck), ziel=Math.max(0,Math.min(100,zahl(p.target)));
       if(stk<=0 && ziel<=0) return;
-      var kuerzel=p.ticker||p.name||p.isin||"Position";
-      pos.push({ id:uid(), name:String(p.name||kuerzel).slice(0,80), isin:String(p.isin||p.wkn||"").slice(0,20),
-        type:"ETF", shares:stk, price:zahl(p.kurs), buy:zahl(p.kaufkurs)||zahl(p.kurs), rate:0, target:ziel });
+      var kuerzel=p.ticker||p.name||p.isin||"Position", isin=String(p.isin||"").trim().toUpperCase();
+      /* Ausschuettungstermine: aus RebalGold 3.71 (mit Zahltag), sonst Monatswerte je Anteil aus der Position */
+      var a=aus[isin], termine=[], tf=30;
+      if(a && Array.isArray(a.termine)){ termine=a.termine; if(a.tf!=null) tf=zahl(a.tf); }
+      else if(p.divs){ [jahr, jahr+1].forEach(function(y){ var arr=p.divs[y]; if(Array.isArray(arr)) arr.forEach(function(je,m){ if(zahl(je)>0) termine.push({ pay:y+"-"+String(m+1).padStart(2,"0")+"-01", nurMonat:true, je:zahl(je) }); }); }); }
+      if(isin) isins[isin]=1;
+      pos.push({ id:uid(), name:String(p.name||kuerzel).slice(0,80), ticker:String(p.ticker||"").slice(0,12), isin:isin.slice(0,20),
+        type:"ETF", shares:runde(stk,6), price:runde(zahl(p.kurs),4), buy:runde(zahl(p.kaufkurs)||zahl(p.kurs),4), target:runde(ziel,2),
+        active:p.active!==false, tf:tf, termine:termine });
       (Array.isArray(p.lots)?p.lots:[]).forEach(function(l){
         var betrag=zahl(l.stueck)*zahl(l.kurs);
         if(l.typ==="anfang" || betrag<=0) return;
-        hist.push({ id:uid(), date:istDatum(l.d)?String(l.d).slice(0,10):"", name:String(kuerzel).slice(0,60)+" · Kauf", amount:Math.round(betrag*100)/100 });
+        hist.push({ id:uid(), date:istDatum(l.d)?String(l.d).slice(0,10):"", name:String(kuerzel).slice(0,60)+" · Kauf", amount:Math.round(betrag*100)/100, isin:isin, shares:zahl(l.stueck) });
       });
     });
     hist.sort(function(a,b){ return a.date<b.date?1:a.date>b.date?-1:0; });
-    var d=defaultState();
-    d.settings=Object.assign(d.settings, state.settings, { depotName:String(pf.name||"").slice(0,60) });
+    var d=defaultState(), info=[];
+    d.settings=Object.assign(d.settings, state.settings, { depotName:String(pf.name||"").slice(0,60), rebalBase: pf.basisGesamt ? "gesamt" : "aktiv",
+      importArt: roh.importArt==="netto" ? "netto" : "brutto" });
     d.positions=pos; d.history=hist;
+
+    /* Sparrate des Depots – der Sparplan verteilt sie automatisch per Buy-Only */
+    var sr=zahl(pf.sparAmount) || (passt ? zahl((ze&&ze.sparrate)||prog.sparrate) : 0);
+    d.settings.sparrate=runde(sr,2); d.settings.wishRate=d.settings.sparrate;
+    info.push("Sparrate "+eur(sr)+"/Monat (Buy-Only)");
+
+    /* Ziele */
+    if(passt){
+      var se=String(ze.sparEnde||prog.sparEnde||""); if(/^\d{4}-\d{2}$/.test(se)) d.settings.sparEnde=se;
+      if(zahl(ze.sollDepotSparende)>0) d.settings.goal=zahl(ze.sollDepotSparende);
+      if(zahl(ze.zielMonatNetto)>0) d.settings.zielMonat=zahl(ze.zielMonatNetto);
+      info.push("Ziele: "+(d.settings.goal?eur(d.settings.goal)+" Depot":"")+(d.settings.sparEnde?" bis "+monatText(d.settings.sparEnde):"")+(d.settings.zielMonat?", "+eur(d.settings.zielMonat)+" netto/Monat":""));
+    } else if(!ze){
+      var se2=String(prog.sparEnde||""); if(/^\d{4}-\d{2}$/.test(se2)) d.settings.sparEnde=se2;
+      info.push("Zielbetrag, Ziel-Ausschüttung und Termine fehlen – sie kommen erst mit einem Backup aus RebalGold 3.71");
+    } else info.push("Depot-Ziele gehören zu „"+ze.depot+"“ und wurden nicht übernommen");
+    if(ze && zahl(ze.steuersatz)>0) d.settings.tax=zahl(ze.steuersatz);
+    var pj=(roh.steuer&&roh.steuer.pauschJahr)||{}, pb=zahl((ze&&ze.pauschbetrag)||pj[String(jahr)]);
+    if(pb>0) d.settings.allowance=pb;
+
+    /* Messpunkte fuer „Kumuliert seit Start": RebalGold misst das Ziel-Depot. Nur uebernehmen, wenn es dieses Depot ist. */
+    var vm=roh.verlaufM||{}, vk=Object.keys(vm).sort(), letzt=vk.length?vm[vk[vk.length-1]]:null;
+    var istZiel = (ze && ze.depot===pf.name) || (letzt && Math.abs(zahl(letzt.wert)-rgWert(pf))<1);
+    if(istZiel && vk.length){
+      vk.forEach(function(k){ var x=vm[k]; if(/^\d{4}-\d{2}$/.test(k) && zahl(x.wert)>0) d.verlauf[k]={ d:String(x.d||k+"-28").slice(0,10), wert:zahl(x.wert), einstand:zahl(x.einstand) }; });
+      info.push(vk.length+" Messpunkt"+(vk.length===1?"":"e")+" ab "+monLabel(vk[0]));
+    }
+    /* Erhaltene Ausschuettungen (brutto, wie RebalGold sie liest) */
+    var erh=roh.erhalteneDivs||{}, nd=0;
+    Object.keys(erh).forEach(function(y){ Object.keys(erh[y]||{}).forEach(function(i){ if(!isins[i]) return; (erh[y][i]||[]).forEach(function(e){
+      var art=e.art||d.settings.importArt, br=(art==="netto" && zahl(e.steuer)>0) ? zahl(e.betrag)+zahl(e.steuer) : zahl(e.betrag);
+      if(br>0 && istDatum(e.pay)){ d.divEingang.push({ datum:String(e.pay).slice(0,10), isin:i, brutto:br, steuer:zahl(e.steuer) }); nd++; }
+    }); }); });
+    if(nd) info.push(nd+" erhaltene Ausschüttungen");
+
     state=d; save(); fillSettings(); applyDesign(); render();
     document.getElementById("importPick").innerHTML="";
-    importMeldung("„"+(pf.name||"Depot")+"“ aus RebalGold übernommen: "+pos.length+" Positionen, "+hist.length+" Käufe. Sparraten stehen auf 0 € – bitte im Portfolio je Position eintragen.", true);
+    var pausiert=pos.filter(function(p){ return !p.active; }).length;
+    importMeldung("„"+(pf.name||"Depot")+"“ aus RebalGold übernommen: "+pos.length+" Positionen"+(pausiert?" ("+pausiert+" pausiert)":"")+", "+hist.length+" Käufe. "+info.join(". ")+".", true);
   }
   function rgAuswahl(roh){
     var liste=roh.portfolios.filter(function(pf){ return pf && Array.isArray(pf.positions) && pf.positions.length; });
     if(!liste.length){ importMeldung("Das RebalGold-Backup enthält keine Depots mit Positionen.", false); return; }
     var box=document.getElementById("importPick");
-    box.innerHTML='<p class="small" style="margin:14px 0 8px">RebalGold-Backup erkannt. Welches Depot soll übernommen werden? Deine aktuellen Positionen und Käufe in dieser Variante werden dabei ersetzt; Ziele und Design bleiben.</p>'
+    box.innerHTML='<p class="small" style="margin:14px 0 8px">RebalGold-Backup erkannt. Welches Depot soll übernommen werden? Positionen, Käufe, Sparrate, Ziele und Messpunkte werden durch die Werte aus RebalGold ersetzt; das Design bleibt.</p>'
       +'<div class="form-actions" style="margin-top:0">'+liste.map(function(pf,i){
         return '<button class="btn ghost small" type="button" data-rg="'+i+'">'+esc(pf.name||("Depot "+(i+1)))+' · '+eur(rgWert(pf))+'</button>';
       }).join("")+'<button class="btn ghost small" type="button" data-rg="x">Abbrechen</button></div>';
@@ -920,7 +1346,7 @@
       b.addEventListener("click", function(){
         var k=b.getAttribute("data-rg");
         if(k==="x"){ box.innerHTML=""; return; }
-        rgUebernehmen(liste[+k]);
+        rgUebernehmen(liste[+k], roh);
       });
     });
     importMeldung("Bitte das Depot auswählen.", true);
@@ -940,6 +1366,7 @@
           d.positions=s.positions; d.history=Array.isArray(s.history)?s.history:[];
           if(s.settings && typeof s.settings==="object") d.settings=Object.assign(d.settings,s.settings);
           if(s.checks && s.checksMonth===monthKey(new Date())){ d.checks=s.checks; d.checksMonth=s.checksMonth; }
+          vervollstaendige(d, s);
           state=d; save(); fillSettings(); applyDesign(); render();
           importMeldung("Backup importiert – "+d.positions.length+" Positionen und "+d.history.length+" Käufe sind wieder da.", true);
         } else if(s && Array.isArray(s.portfolios)){
