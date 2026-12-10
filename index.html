@@ -456,10 +456,11 @@
           <button class="btn ghost" type="button" id="exportJsonBtn">Backup als JSON</button>
           <button class="btn ghost" type="button" id="exportCsvBtn">Positionen als CSV</button>
           <label class="btn ghost" for="importFile" style="margin:0">Backup importieren</label>
-          <input type="file" id="importFile" accept="application/json,.json" class="hidden" />
+          <input type="file" id="importFile" accept=".json,application/json,text/plain" class="hidden" />
         </div>
         <div class="msg ok hidden" id="exportMsg"></div>
-        <div class="msg warn hidden" id="importMsg"></div>
+        <div class="msg warn hidden" id="importMsg" role="status"></div>
+        <div id="importPick"></div>
         <p class="small" style="margin-top:14px" id="storageInfo">Gespeichert wird lokal im Browser (localStorage). Auf GitHub Pages bleibt das genauso: Deine Daten liegen nie auf einem Server, sondern nur auf dem Gerät, auf dem du die Seite öffnest.</p>
       </div>
     </div>
@@ -875,22 +876,81 @@
     download("rg-4-0-positionen.csv", "\ufeff"+rows.join("\n"), "text/csv;charset=utf-8");
     flash("exportMsg","CSV mit deinen Positionen heruntergeladen.");
   });
+  /* Import: liest das Backup dieser Variante UND ein JSON-Backup aus RebalGold.
+     Vorher kannte der Import nur das eigene Format (Feld "positions"); ein RebalGold-Backup
+     (Feld "portfolios") wurde mit „konnte nicht gelesen werden" abgewiesen. */
+  function importMeldung(text, ok){
+    var m=document.getElementById("importMsg");
+    m.textContent=text; m.className="msg "+(ok?"ok":"warn");
+  }
+  function zahl(v){ var n=parseFloat(String(v==null?"":v).replace(",", ".")); return isFinite(n)?n:0; }
+  function istDatum(v){ return /^\d{4}-\d{2}-\d{2}/.test(String(v||"")); }
+  function rgWert(pf){ return (pf.positions||[]).reduce(function(a,p){ return a+zahl(p.stueck)*zahl(p.kurs); },0); }
+  function rgUebernehmen(pf){
+    var pos=[], hist=[];
+    (pf.positions||[]).forEach(function(p){
+      var stk=zahl(p.stueck), ziel=Math.max(0,Math.min(100,zahl(p.target)));
+      if(stk<=0 && ziel<=0) return;
+      var kuerzel=p.ticker||p.name||p.isin||"Position";
+      pos.push({ id:uid(), name:String(p.name||kuerzel).slice(0,80), isin:String(p.isin||p.wkn||"").slice(0,20),
+        type:"ETF", shares:stk, price:zahl(p.kurs), buy:zahl(p.kaufkurs)||zahl(p.kurs), rate:0, target:ziel });
+      (Array.isArray(p.lots)?p.lots:[]).forEach(function(l){
+        var betrag=zahl(l.stueck)*zahl(l.kurs);
+        if(l.typ==="anfang" || betrag<=0) return;
+        hist.push({ id:uid(), date:istDatum(l.d)?String(l.d).slice(0,10):"", name:String(kuerzel).slice(0,60)+" · Kauf", amount:Math.round(betrag*100)/100 });
+      });
+    });
+    hist.sort(function(a,b){ return a.date<b.date?1:a.date>b.date?-1:0; });
+    var d=defaultState();
+    d.settings=Object.assign(d.settings, state.settings, { depotName:String(pf.name||"").slice(0,60) });
+    d.positions=pos; d.history=hist;
+    state=d; save(); fillSettings(); applyDesign(); render();
+    document.getElementById("importPick").innerHTML="";
+    importMeldung("„"+(pf.name||"Depot")+"“ aus RebalGold übernommen: "+pos.length+" Positionen, "+hist.length+" Käufe. Sparraten stehen auf 0 € – bitte im Portfolio je Position eintragen.", true);
+  }
+  function rgAuswahl(roh){
+    var liste=roh.portfolios.filter(function(pf){ return pf && Array.isArray(pf.positions) && pf.positions.length; });
+    if(!liste.length){ importMeldung("Das RebalGold-Backup enthält keine Depots mit Positionen.", false); return; }
+    var box=document.getElementById("importPick");
+    box.innerHTML='<p class="small" style="margin:14px 0 8px">RebalGold-Backup erkannt. Welches Depot soll übernommen werden? Deine aktuellen Positionen und Käufe in dieser Variante werden dabei ersetzt; Ziele und Design bleiben.</p>'
+      +'<div class="form-actions" style="margin-top:0">'+liste.map(function(pf,i){
+        return '<button class="btn ghost small" type="button" data-rg="'+i+'">'+esc(pf.name||("Depot "+(i+1)))+' · '+eur(rgWert(pf))+'</button>';
+      }).join("")+'<button class="btn ghost small" type="button" data-rg="x">Abbrechen</button></div>';
+    box.querySelectorAll("[data-rg]").forEach(function(b){
+      b.addEventListener("click", function(){
+        var k=b.getAttribute("data-rg");
+        if(k==="x"){ box.innerHTML=""; return; }
+        rgUebernehmen(liste[+k]);
+      });
+    });
+    importMeldung("Bitte das Depot auswählen.", true);
+  }
   document.getElementById("importFile").addEventListener("change", function(e){
     var file=e.target.files[0]; if(!file) return;
+    document.getElementById("importPick").innerHTML="";
     var reader=new FileReader();
+    reader.onerror=function(){ importMeldung("Die Datei ließ sich nicht öffnen. Liegt sie nur in iCloud? Dann zuerst in der Dateien-App laden und erneut wählen.", false); e.target.value=""; };
     reader.onload=function(){
+      var s;
+      try{ s=JSON.parse(String(reader.result||"").replace(/^﻿/,"")); }
+      catch(err){ importMeldung("„"+file.name+"“ ist keine gültige JSON-Datei. Bitte ein JSON-Backup wählen (kein CSV, keine HTML-Datei).", false); e.target.value=""; return; }
       try{
-        var s=JSON.parse(reader.result);
-        if(!s || !Array.isArray(s.positions)) throw new Error("bad");
-        var d=defaultState();
-        d.positions=s.positions; d.history=Array.isArray(s.history)?s.history:[];
-        if(s.settings) d.settings=Object.assign(d.settings,s.settings);
-        if(s.checks) d.checks=s.checks;
-        if(s.checksMonth) d.checksMonth=s.checksMonth;
-        state=d; save(); fillSettings(); applyDesign(); render();
-        flash("importMsg","Backup importiert – deine Daten sind wieder da.");
+        if(s && Array.isArray(s.positions)){
+          var d=defaultState();
+          d.positions=s.positions; d.history=Array.isArray(s.history)?s.history:[];
+          if(s.settings && typeof s.settings==="object") d.settings=Object.assign(d.settings,s.settings);
+          if(s.checks && s.checksMonth===monthKey(new Date())){ d.checks=s.checks; d.checksMonth=s.checksMonth; }
+          state=d; save(); fillSettings(); applyDesign(); render();
+          importMeldung("Backup importiert – "+d.positions.length+" Positionen und "+d.history.length+" Käufe sind wieder da.", true);
+        } else if(s && Array.isArray(s.portfolios)){
+          rgAuswahl(s);
+        } else if(s && s.entries && s.schemaVersion){
+          importMeldung("Das ist das Backup der iOS-App. Bitte erst in RebalGold Web importieren, dort als JSON exportieren und diese Datei hier wählen.", false);
+        } else {
+          importMeldung("Diese JSON-Datei hat ein unbekanntes Format. Lesbar sind Backups dieser Variante und JSON-Backups aus RebalGold.", false);
+        }
       }catch(err){
-        var m=document.getElementById("importMsg"); m.textContent="Diese Datei konnte nicht gelesen werden. Bitte ein JSON-Backup dieser Variante wählen."; m.classList.remove("hidden");
+        importMeldung("Beim Übernehmen ist ein Fehler aufgetreten: "+(err&&err.message?err.message:err), false);
       }
       e.target.value="";
     };
