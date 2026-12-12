@@ -1848,7 +1848,7 @@
       +'<div class="kv"><span>ISIN im Portfolio · unbekannt</span><b>'+bekannt.length+' · '+unbek.length+'</b></div>'
       +'</div>'
       +'<h3 style="margin-top:16px">1 · Käufe und Ausschüttungen ergänzen</h3>'
-      +'<p class="small">Nur fehlende Einträge, Bestände bleiben – für den Monatsexport.</p>'
+      +'<p class="small">Nur fehlende Einträge. Passt der Bestand bisher zur Kaufhistorie, wachsen Stück und Kaufkurs mit den neuen Käufen mit – für den Monatsexport.</p>'
       +'<div class="form-actions" style="margin-top:6px"><button class="btn blue" type="button" id="csvKaeufeBtn"'+(neueKaeufe||neueDivs?'':' disabled')+'>'+neueKaeufe+' Käufe · '+neueDivs+' Ausschüttungen übernehmen</button></div>'
       +'<h3 style="margin-top:18px">2 · Bestände neu aufbauen</h3>'
       +'<p class="small">Nur mit dem <b>vollständigen</b> Export: Stückzahl und Kaufkurs (FIFO) aus allen Käufen und Verkäufen.</p>'
@@ -1860,17 +1860,37 @@
     CSV_DATEN.aenderungen=aenderungen; CSV_DATEN.neuAnlegen=neuAnlegen;
     var kb=document.getElementById("csvKaeufeBtn");
     if(kb) kb.addEventListener("click", function(){
-      var n=0;
-      nurNeue(k, kKey, zaehle(state.history, histSchluessel)).forEach(function(x){
+      var n=0, stkPlus={};
+      /* Folgt der Bestand bisher der Kaufhistorie (Summe der Stuecke = Stueck der Position), wachsen Stueck und Einstand mit den neuen Kaeufen mit */
+      var histSumme=function(isin){ return state.history.filter(function(h){ return String(h.isin||"").trim().toUpperCase()===isin; }).reduce(function(s,h){ return s+(Number(h.shares)||0); },0); };
+      /* Stand-Datum der Position: bis dahin steckt jeder Kauf schon im Bestand. Quelle: letztes Los im RebalGold-Backup, sonst letzter Historieneintrag, sofern die Historie den Bestand erklaert */
+      var standVon=function(p){
+        if(p.stand) return p.stand;
+        if(!(Number(p.shares)>0)) return "2026-09-01";   /* leere Position: Erfassungsbeginn wie in RebalGold */
+        var i=String(p.isin||"").trim().toUpperCase(), hs=histSumme(i), sh=Number(p.shares)||0;
+        if(hs>0 && Math.abs(sh-hs)<=Math.max(0.001,0.005*sh)){ var m=""; state.history.forEach(function(h){ if(String(h.isin||"").trim().toUpperCase()===i && h.date>m) m=h.date; }); return m||null; }
+        return null;
+      };
+      var standMap={}; state.positions.forEach(function(p){ var i=String(p.isin||"").trim().toUpperCase(); if(i && standMap[i]===undefined){ standMap[i]=standVon(p); } });
+      nurNeue(k, kKey, zaehle(state.history, histSchluessel)).sort(function(a,b){ return a.datum<b.datum?-1:a.datum>b.datum?1:0; }).forEach(function(x){
         var p=posMitIsin(x.isin)[0];
         state.history.push({ id:uid(), date:x.datum, name:(p?kurzName(p):x.isin)+" · Kauf", amount:Math.round(x.a*x.b*100)/100, isin:x.isin, shares:x.a, src:"csv" });
+        if(p && standMap[x.isin] && x.a>0 && x.datum>standMap[x.isin]){
+          var alt=Number(p.shares)||0, nb=alt+x.a;
+          if(x.b>0) p.buy=runde(((alt*(Number(p.buy)||x.b))+x.a*x.b)/nb,4);
+          p.shares=runde(nb,6); stkPlus[x.isin]=(stkPlus[x.isin]||0)+x.a;
+        }
         n++;
       });
+      /* Position ohne Kurs: letzten Kaufkurs aus der Datei einsetzen, bis der Kurs gepflegt ist */
+      var kursNeu=0; state.positions.forEach(function(q){ var i=String(q.isin||"").trim().toUpperCase(); if(!(Number(q.price)>0) && Number(q.shares)>0){ var lk=k.filter(function(x){ return x.isin===i && x.b>0; }).sort(function(a,b){ return a.datum<b.datum?1:-1; })[0]; if(lk){ q.price=runde(lk.b,4); kursNeu++; } } });
+      Object.keys(stkPlus).forEach(function(i){ var m=standMap[i]; k.forEach(function(x){ if(x.isin===i && x.datum>m) m=x.datum; }); posMitIsin(i).forEach(function(q){ q.stand=m; }); });
       state.history.sort(function(a,b){ return a.date<b.date?1:a.date>b.date?-1:0; });
       var nd=0;
       nurNeue(d, dKey, zaehle(state.divEingang||[], function(e){ return e.datum+"|"+e.isin+"|"+Math.round((Number(e.brutto)||0)*100); })).forEach(function(x){ state.divEingang.push({ datum:x.datum, isin:x.isin, brutto:divBr(x), steuer:x.steuer }); nd++; });
       save(); render(); renderCSV();
-      csvMeldung(n+" Käufe und "+nd+" Ausschüttungen übernommen.", true);
+      var plusTxt=Object.keys(stkPlus).map(function(i){ var p=posMitIsin(i)[0]; return kurzName(p)+" +"+fmtNum.format(stkPlus[i]); }).join(", ");
+      csvMeldung(n+" Käufe und "+nd+" Ausschüttungen übernommen."+(plusTxt?" Bestand erhöht: "+plusTxt+".":"")+(kursNeu?" "+kursNeu+" Position ohne Kurs: letzter Kaufkurs eingesetzt.":"")+(n&&!plusTxt?" Die Bestände blieben unverändert – bei Bedarf unten „Bestände neu aufbauen“.":""), true);
     });
     var bb=document.getElementById("csvBestandBtn");
     if(bb) bb.addEventListener("click", function(){
@@ -1881,7 +1901,7 @@
       }
       var n=0;
       CSV_DATEN.aenderungen.forEach(function(x){
-        posMitIsin(x.isin).forEach(function(p){ p.shares=runde(x.neu,6); if(x.einstand>0) p.buy=runde(x.einstand,4); n++; });
+        posMitIsin(x.isin).forEach(function(p){ p.shares=runde(x.neu,6); if(x.einstand>0) p.buy=runde(x.einstand,4); if(!(Number(p.price)>0)){ var lk=k.filter(function(y){ return y.isin===x.isin && y.b>0; }).sort(function(a,b){ return a.datum<b.datum?1:-1; })[0]; if(lk) p.price=runde(lk.b,4); } n++; });
       });
       var cb=document.getElementById("csvNeuAnlegen"), neu=0;
       if(cb && cb.checked) CSV_DATEN.neuAnlegen.forEach(function(x){
@@ -1992,7 +2012,8 @@
       if(a && Array.isArray(a.termine)){ termine=a.termine; if(a.tf!=null) tf=zahl(a.tf); }
       if(p.divs && typeof p.divs==="object"){ divs={}; Object.keys(p.divs).forEach(function(y){ if(+y>=jahr && Array.isArray(p.divs[y])) divs[y]=p.divs[y].map(zahl); }); }
       if(isin) isins[isin]=1;
-      pos.push({ id:uid(), name:String(p.name||kuerzel).slice(0,80), ticker:String(p.ticker||"").slice(0,12), isin:isin.slice(0,20),
+      var stand=""; (Array.isArray(p.lots)?p.lots:[]).forEach(function(l){ if(istDatum(l.d) && String(l.d).slice(0,10)>stand) stand=String(l.d).slice(0,10); });
+      pos.push({ stand:stand||undefined, id:uid(), name:String(p.name||kuerzel).slice(0,80), ticker:String(p.ticker||"").slice(0,12), isin:isin.slice(0,20),
         type:"ETF", shares:runde(stk,6), price:runde(zahl(p.kurs),4), buy:runde(zahl(p.kaufkurs)||zahl(p.kurs),4), target:runde(ziel,2),
         active:p.active!==false, tf:(tf!=null?tf:(p.tfs!=null?zahl(p.tfs):null)), divWachstum:(p.divWachstum!=null?zahl(p.divWachstum):null), divs:divs, termine:termine });
       (Array.isArray(p.lots)?p.lots:[]).forEach(function(l){
