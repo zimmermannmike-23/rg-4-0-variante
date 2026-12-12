@@ -1781,17 +1781,32 @@
       var stk=zz(f[iA]), kurs=zz(f[iP]), betrag=zz(f[iB]), steuer=Math.abs(zz(f[iX]));
       if(typ==="BUY"||typ==="BENEFITS_SAVEBACK"||(typ==="FREE_RECEIPT"&&kurs>0)){ if(stk>0&&kurs>0) out.push({datum:datum,isin:isin,a:stk,b:kurs,typ:"kauf"}); }
       else if(typ==="SELL"){ if(stk<0&&kurs>0) out.push({datum:datum,isin:isin,a:Math.abs(stk),b:kurs,typ:"verkauf"}); }
-      else if(typ==="DIVIDEND"||typ==="DISTRIBUTION"){ if(betrag>0) out.push({datum:datum,isin:isin,a:betrag,steuer:steuer,typ:"div"}); }
+      else if(typ==="DIVIDEND"||typ==="DISTRIBUTION"){ if(betrag!==0) out.push({datum:datum,isin:isin,a:betrag,steuer:steuer,typ:"div"}); }
+      /* Abspaltung, Aktiendividende: Stuecke kommen ohne Kurs ins Depot; Ausbuchung/Abschreibung nimmt sie wieder heraus */
+      else if(typ==="UNBUNDLING"||typ==="STOCK_DIVIDEND"){ if(stk>0) out.push({datum:datum,isin:isin,a:stk,b:0,typ:"zugang"}); }
+      else if(typ==="UNBUNDLING_CANCELLED"||typ==="WRITE_OFF"){ if(stk<0) out.push({datum:datum,isin:isin,a:Math.abs(stk),b:0,typ:"abgang"}); }
+    }
+    /* Rueckbuchung einer Ausschuettung (negativer Betrag, gleicher Tag und ISIN) hebt die urspruengliche Buchung auf */
+    for(var q=out.length-1;q>=0;q--){
+      var neg=out[q]; if(!neg || neg.typ!=="div" || !(neg.a<0)) continue;
+      var j=-1; for(var w=0;w<out.length;w++){ var o=out[w]; if(o.typ==="div" && o.a>0 && o.datum===neg.datum && o.isin===neg.isin && Math.abs(o.a+neg.a)<0.005){ j=w; break; } }
+      if(j>=0){ out.splice(Math.max(j,q),1); out.splice(Math.min(j,q),1); }
     }
     return out;
   }
+  /* Nur wirklich fehlende Eintraege: gleiche Eintraege zaehlen mehrfach (mehrere gleiche Kaeufe am selben Tag gehen nicht verloren) */
+  function nurNeue(liste, keyFn, vorhanden){
+    var cnt={}; Object.keys(vorhanden).forEach(function(k){ cnt[k]=vorhanden[k]; });
+    return liste.filter(function(x){ var k=keyFn(x); if(cnt[k]>0){ cnt[k]--; return false; } return true; });
+  }
+  function zaehle(arr, keyFn){ var c={}; arr.forEach(function(x){ var k=keyFn(x); c[k]=(c[k]||0)+1; }); return c; }
   function csvMeldung(text, ok){ var m=document.getElementById("csvMsg"); m.textContent=text; m.className="msg "+(ok?"ok":"warn"); }
   function posMitIsin(isin){ return state.positions.filter(function(p){ return String(p.isin||"").trim().toUpperCase()===isin; }); }
   /* FIFO ueber die komplette Historie: Reststueck und Durchschnitts-Einstand der verbliebenen Lose */
   function fifoBestand(bew){
     var lose=[];
-    bew.slice().sort(function(a,b){ return a.datum<b.datum?-1:a.datum>b.datum?1:(a.typ==="verkauf"?1:0)-(b.typ==="verkauf"?1:0); }).forEach(function(x){
-      if(x.typ==="kauf"){ lose.push({stk:x.a, kurs:x.b}); return; }
+    bew.slice().sort(function(a,b){ return a.datum<b.datum?-1:a.datum>b.datum?1:((a.typ==="verkauf"||a.typ==="abgang")?1:0)-((b.typ==="verkauf"||b.typ==="abgang")?1:0); }).forEach(function(x){
+      if(x.typ==="kauf"||x.typ==="zugang"){ lose.push({stk:x.a, kurs:x.b}); return; }
       var rest=x.a;
       for(var i=0;i<lose.length && rest>1e-12;i++){ var n=Math.min(lose[i].stk,rest); lose[i].stk-=n; rest-=n; }
     });
@@ -1807,11 +1822,11 @@
     var k=r.filter(function(x){ return x.typ==="kauf"; }), v=r.filter(function(x){ return x.typ==="verkauf"; }), d=r.filter(function(x){ return x.typ==="div"; });
     var isins=[]; r.forEach(function(x){ if(isins.indexOf(x.isin)<0) isins.push(x.isin); });
     var bekannt=isins.filter(function(i){ return posMitIsin(i).length; }), unbek=isins.filter(function(i){ return !posMitIsin(i).length; });
-    var vorhanden={}; state.history.forEach(function(h){ vorhanden[histSchluessel(h)]=1; });
-    var neueKaeufe=k.filter(function(x){ return !vorhanden[x.datum+"|"+x.isin+"|"+(Math.round(x.a*1e4)/1e4)]; }).length;
-    var divVorh={}; (state.divEingang||[]).forEach(function(e){ divVorh[e.datum+"|"+e.isin+"|"+Math.round((Number(e.brutto)||0)*100)]=1; });
+    var kKey=function(x){ return x.datum+"|"+x.isin+"|"+(Math.round(x.a*1e4)/1e4); };
     var divBr=function(x){ return (state.settings.importArt==="netto" && x.steuer>0) ? x.a+x.steuer : x.a; };
-    var neueDivs=d.filter(function(x){ return !divVorh[x.datum+"|"+x.isin+"|"+Math.round(divBr(x)*100)]; }).length;
+    var dKey=function(x){ return x.datum+"|"+x.isin+"|"+Math.round(divBr(x)*100); };
+    var neueKaeufe=nurNeue(k, kKey, zaehle(state.history, histSchluessel)).length;
+    var neueDivs=nurNeue(d, dKey, zaehle(state.divEingang||[], function(e){ return e.datum+"|"+e.isin+"|"+Math.round((Number(e.brutto)||0)*100); })).length;
     var daten=r.map(function(x){ return x.datum; }).sort();
     var jahr=String(new Date().getFullYear());
     var divJahr=d.filter(function(x){ return x.datum.slice(0,4)===jahr; }).reduce(function(s,x){ return s+x.a-x.steuer; },0);
@@ -1845,18 +1860,15 @@
     CSV_DATEN.aenderungen=aenderungen; CSV_DATEN.neuAnlegen=neuAnlegen;
     var kb=document.getElementById("csvKaeufeBtn");
     if(kb) kb.addEventListener("click", function(){
-      var vorh={}; state.history.forEach(function(h){ vorh[histSchluessel(h)]=1; });
       var n=0;
-      k.forEach(function(x){
-        var key=x.datum+"|"+x.isin+"|"+(Math.round(x.a*1e4)/1e4);
-        if(vorh[key]) return; vorh[key]=1;
+      nurNeue(k, kKey, zaehle(state.history, histSchluessel)).forEach(function(x){
         var p=posMitIsin(x.isin)[0];
         state.history.push({ id:uid(), date:x.datum, name:(p?kurzName(p):x.isin)+" · Kauf", amount:Math.round(x.a*x.b*100)/100, isin:x.isin, shares:x.a, src:"csv" });
         n++;
       });
       state.history.sort(function(a,b){ return a.date<b.date?1:a.date>b.date?-1:0; });
-      var dv={}, nd=0; (state.divEingang||[]).forEach(function(e){ dv[e.datum+"|"+e.isin+"|"+Math.round((Number(e.brutto)||0)*100)]=1; });
-      d.forEach(function(x){ var br=divBr(x), key=x.datum+"|"+x.isin+"|"+Math.round(br*100); if(dv[key]) return; dv[key]=1; state.divEingang.push({ datum:x.datum, isin:x.isin, brutto:br, steuer:x.steuer }); nd++; });
+      var nd=0;
+      nurNeue(d, dKey, zaehle(state.divEingang||[], function(e){ return e.datum+"|"+e.isin+"|"+Math.round((Number(e.brutto)||0)*100); })).forEach(function(x){ state.divEingang.push({ datum:x.datum, isin:x.isin, brutto:divBr(x), steuer:x.steuer }); nd++; });
       save(); render(); renderCSV();
       csvMeldung(n+" Käufe und "+nd+" Ausschüttungen übernommen.", true);
     });
