@@ -122,6 +122,75 @@
   .progress > div{height:100%;background:#fff;border-radius:999px;transition:width .4s ease;min-width:0}
 
   /* Karten & Raster */
+
+  /* ---------- Dashboard-Boxen: Schalter, Pfeile, Reihenfolge ---------- */
+  .dbx{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-top:16px}
+  .dbx>.card{margin-top:0!important;min-width:0}
+  .box-head{display:flex;align-items:center;gap:8px;min-width:0}
+  .box-head>h2{flex:1;min-width:0;margin:0}
+  .box-ctl{display:flex;align-items:center;gap:8px;flex:none;margin-left:auto}
+  .box-move{min-height:0;width:36px;height:36px;padding:0;border:0;border-radius:12px;background:#eef2f8;color:#46556e;font-size:15px;cursor:pointer;display:grid;place-content:center;line-height:1}
+  .box-move:disabled{opacity:.35;cursor:default}
+  .box-switch{min-height:0;position:relative;width:58px;height:34px;padding:0;border:0;border-radius:999px;background:#34c759;cursor:pointer;flex:none;transition:background .2s}
+  .box-switch::after{content:"";position:absolute;top:3px;right:3px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:right .2s}
+  .box-switch.off{background:#cdd2d8}
+  .box-switch.off::after{right:27px}
+  .box-switch:focus-visible,.box-move:focus-visible,.dc-year:focus-visible{outline:3px solid rgba(79,85,216,.5);outline-offset:2px}
+  .dbx>.card.hidden-box{padding:12px 16px;background:#f7f9fc;box-shadow:none;border:1px solid #dde3ec}
+  .dbx>.card.hidden-box>*:not(.box-head):not(summary){display:none}
+  .dbx>.card.hidden-box #monatBox{display:none}
+  .dbx>.card.hidden-box .box-head>h2,.dbx>.card.hidden-box>summary h2{color:#969eaa!important;font-size:19px!important}
+  .dbx>.card.hidden-box>summary{margin-bottom:0!important}
+  .dbx>.card.hidden-box>summary::after{display:none}
+  #heuteCard .box-head{margin-bottom:12px}
+  #heuteCard .box-head>h2{visibility:hidden;font-size:0;height:0}
+  #heuteCard.hidden-box .box-head{margin-bottom:0}
+  #heuteCard.hidden-box .box-head>h2{visibility:visible;font-size:19px;height:auto}
+  .box-head.in-sum{flex:1;min-width:0}
+  #allocCard .box-head,#kumCard .box-head{margin-bottom:6px}
+  /* ---------- Dividendenkalender ---------- */
+  #divCalCard .box-head{margin-bottom:14px}
+  #divCalCard .box-head>h2{font-size:clamp(26px,7.4vw,36px);line-height:1.1;letter-spacing:-.02em;font-weight:800;color:#0f1219}
+  .dc-year{min-height:0;border:0;background:#eef2f8;border-radius:999px;padding:8px 14px;font-weight:800;font-size:16px;color:#0f1219;cursor:pointer;flex:none;font-variant-numeric:tabular-nums}
+  .dc-panel{background:linear-gradient(120deg,#0a164a,#6040dc);border-radius:24px;padding:16px;color:#fff}
+  .dc-kopf,.dc-row{display:grid;grid-template-columns:118px minmax(0,1fr);column-gap:10px;align-items:center}
+  .dc-kopf{padding:0 10px 4px}
+  .dc-mon,.dc-cells{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:5px}
+  .dc-mon span{text-align:center;font-weight:800;font-size:13px;color:rgba(255,255,255,.82)}
+  .dc-row{margin-top:8px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:16px;padding:8px 10px}
+  .dc-id{display:flex;align-items:center;gap:10px;min-width:0}
+  .dc-logo{width:34px;height:34px;border-radius:9px;overflow:hidden;flex:none;display:grid;place-content:center;background:rgba(255,255,255,.18);font-weight:800;font-size:15px}
+  .dc-logo img{width:34px;height:34px;object-fit:cover;display:block}
+  .dc-kz{color:#fff;font-weight:800;font-size:16px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dc-cell{height:30px;border-radius:9px;background:rgba(255,255,255,.16);position:relative}
+  .dc-cell.pay{background:var(--pos)}
+  .dc-cell.pay::after{content:"";position:absolute;inset:0;margin:auto;width:8px;height:8px;border-radius:50%;background:#fff}
+  .dc-monate{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
+  .dc-m{border-radius:20px;padding:14px;color:#fff;position:relative;min-height:84px;min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+  .dc-m b{font-size:16px;font-weight:800}
+  .dc-m .dc-sum{font-size:clamp(18px,2.3vw,24px);font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .dc-m .dc-sum.null{opacity:.55}
+  .dc-m .dc-motiv{position:absolute;right:12px;bottom:10px;width:24px;height:24px;opacity:.9}
+  .dc-m .dc-motiv svg{width:100%;height:100%;display:block}
+  .dc-jahr{display:flex;justify-content:space-between;align-items:center;gap:12px;background:linear-gradient(120deg,#0a164a,#6040dc);border-radius:20px;padding:16px 20px;margin-top:14px;color:#fff}
+  .dc-jahr .l{font-size:20px;font-weight:800}
+  .dc-jahr .w{font-size:clamp(22px,6vw,28px);font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+  @media(max-width:520px){
+    #divCalCard .box-head{flex-wrap:wrap;row-gap:10px}
+    #divCalCard .box-head>h2{flex:1 1 100%;font-size:clamp(24px,7vw,32px)}
+    #divCalCard .box-ctl{margin-left:0}
+    #divCalCard .dc-year{order:2;margin-right:auto}
+    #divCalCard .box-ctl{order:3}
+    .dc-panel{padding:14px 12px}
+    .dc-kopf{grid-template-columns:minmax(0,1fr);padding:0 10px 4px}
+    .dc-kopf .dc-leer{display:none}
+    .dc-row{grid-template-columns:minmax(0,1fr);row-gap:8px}
+    .dc-monate{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .dc-m{padding:12px}
+    .dc-m .dc-sum{font-size:clamp(17px,5.4vw,22px)}
+    .dc-cell{height:26px;border-radius:8px}
+    .dc-cell.pay::after{width:7px;height:7px}
+  }
   .grid{display:grid;grid-template-columns:1fr;gap:16px;margin-top:16px}
   @media(min-width:760px){.grid.two{grid-template-columns:1fr 1fr}.grid.three{grid-template-columns:repeat(3,1fr)}}
   .card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px}
@@ -517,26 +586,28 @@
       <div class="kpi kpi-goal"><div class="k">Zielbetrag</div><div class="kpi-fuss"><div class="v" id="kpiGoal">–</div><div class="d" id="kpiGoalSub"></div></div><div class="kpi-bar hidden" id="kpiGoalBarWrap"><i id="kpiGoalBar"></i></div></div>
     </div>
 
-    <div class="grid two">
-      <div class="card">
+    <div class="dbx" id="dashBoxen">
+      <div class="card" id="heuteCard" data-box="heute" data-titel="Heute">
         <div id="heuteBox"></div>
       </div>
-      <div class="card" id="allocCard">
+      <div class="card hidden" id="divCalCard" data-box="divcal">
+        <div class="box-head"><h2>Dividendenkalender</h2><button class="dc-year" id="dcYear" type="button" aria-label="Jahr wechseln"></button></div>
+        <div id="divCalBox"></div>
+      </div>
+      <div class="card" id="allocCard" data-box="alloc">
         <p class="eyebrow">Rebalancing</p>
         <h2>Verteilung</h2>
         <div id="allocBox"></div>
       </div>
+      <div class="card" id="kumCard" data-box="kum">
+        <h2>Kumuliert seit Start</h2>
+        <div id="kumBox"></div>
+      </div>
+      <details class="card fold hidden" id="monatCard" data-box="monat">
+        <summary><h2>Monatswerte</h2></summary>
+        <div id="monatBox"></div>
+      </details>
     </div>
-
-    <div class="card" style="margin-top:16px" id="kumCard">
-      <h2>Kumuliert seit Start</h2>
-      <div id="kumBox"></div>
-    </div>
-
-    <details class="card fold hidden" style="margin-top:16px" id="monatCard">
-      <summary><h2>Monatswerte</h2></summary>
-      <div id="monatBox"></div>
-    </details>
   </section>
 
   <!-- ============ PORTFOLIO ============ -->
@@ -984,6 +1055,133 @@
     return '<div class="chart-flaeche" style="padding:14px 12px 10px">'+out+'<div class="kum-achse">'+lab.join("")+'</div></div>';
   }
 
+
+  /* ---------- Dividendenkalender (Zahltag-Matrix je Position, Monatssummen netto wie „Heute") ---------- */
+  var dcJahr=new Date().getFullYear();
+  function termineJahr(p,y){
+    var J=new Date().getFullYear();
+    if(y===J || y===J+1) return termineVon(p).filter(function(x){ return +String(x.pay).slice(0,4)===y; });
+    var c=STAMM.aus[stammTicker(p)], out=[];
+    for(var m=0;m<12;m++){
+      var items=stammJahr(c,y).filter(function(x){ return +x[1].slice(5,7)===m+1; });
+      var je=jeAnteil(p,c,y,m,items);
+      if(!(je>0)) continue;
+      if(!items.length){ out.push({ pay:y+"-"+String(m+1).padStart(2,"0")+"-01", nurMonat:true, je:je }); continue; }
+      var summe=items.reduce(function(a,x){ return a+x[2]; },0)||1;
+      items.forEach(function(x){ out.push({ ex:x[0], pay:x[1], je:je*x[2]/summe }); });
+    }
+    return out;
+  }
+  function kalenderDaten(y){
+    var heute=heuteISO(), rows=[], mon=[0,0,0,0,0,0,0,0,0,0,0,0];
+    state.positions.forEach(function(p){
+      var sh=Number(p.shares)||0, m=[0,0,0,0,0,0,0,0,0,0,0,0], hat=false;
+      termineJahr(p,y).forEach(function(x){
+        var stk=(x.stk!=null && x.ex && x.ex<=heute) ? Number(x.stk) : sh;
+        if(!(stk>0) || !(Number(x.je)>0)) return;
+        var mi=+String(x.pay).slice(5,7)-1; if(mi<0||mi>11) return;
+        var n=Number(x.je)*stk*nettoFaktor(p); m[mi]+=n; mon[mi]+=n; hat=true;
+      });
+      if(hat) rows.push({ p:p, m:m });
+    });
+    return { rows:rows, mon:mon, summe:mon.reduce(function(a,b){ return a+b; },0) };
+  }
+  function renderDivCal(){
+    var card=document.getElementById("divCalCard"), box=document.getElementById("divCalBox");
+    var d=kalenderDaten(dcJahr);
+    document.getElementById("dcYear").textContent=String(dcJahr);
+    if(!state.positions.length || (!d.rows.length && dcJahr===new Date().getFullYear() && !kalenderDaten(dcJahr+1).rows.length)){ card.classList.add("hidden"); box.innerHTML=""; return; }
+    card.classList.remove("hidden");
+    var kopf='<div class="dc-kopf"><span class="dc-leer"></span><div class="dc-mon">'+"JFMAMJJASOND".split("").map(function(c){ return '<span>'+c+'</span>'; }).join("")+'</div></div>';
+    var zeilen=d.rows.map(function(r){
+      var li=logoInfo(r.p), pos=(li && FORM_FARBE[li.key]) || "#4f55d8", kz=anzeigeKuerzel(r.p);
+      var logo=li?'<img src="'+LOGOS[li.key]+'" alt="" width="68" height="68" decoding="async" />':esc(kz.slice(0,1));
+      return '<div class="dc-row" style="--pos:'+pos+'"><div class="dc-id"><span class="dc-logo" aria-hidden="true">'+logo+'</span><span class="dc-kz">'+esc(kz)+'</span></div>'
+        +'<div class="dc-cells">'+r.m.map(function(v,i){ return v>0 ? '<span class="dc-cell pay" title="'+MON_K[i]+': '+esc(eur(v))+'"></span>' : '<span class="dc-cell"></span>'; }).join("")+'</div></div>';
+    }).join("");
+    var kacheln=d.mon.map(function(v,i){
+      var th=MONAT_THEMA[i];
+      return '<div class="dc-m" style="background:linear-gradient(135deg,'+th[0]+','+th[1]+')"><b>'+MON_K[i]+'</b><span class="dc-sum'+(v>0?'':' null')+'">'+(v>0?esc(eur(v)):'–')+'</span>'
+        +'<span class="dc-motiv" aria-hidden="true"><svg viewBox="0 0 48 48">'+th[2]+'</svg></span></div>';
+    }).join("");
+    box.innerHTML='<div class="dc-panel">'+kopf+(zeilen||'')+'</div><div class="dc-monate">'+kacheln+'</div>'
+      +'<div class="dc-jahr"><span class="l">'+dcJahr+' gesamt</span><span class="w">'+esc(eur(d.summe))+'</span></div>';
+  }
+  document.getElementById("dcYear").addEventListener("click", function(e){
+    e.preventDefault(); e.stopPropagation();
+    var J=new Date().getFullYear(); dcJahr = dcJahr>=Math.min(STAMM.bis,J+14) ? J : dcJahr+1; renderDivCal();
+  });
+
+  /* ---------- Dashboard-Boxen: Ein/Aus und Reihenfolge (eigener Schluessel, beruehrt keine anderen Daten) ---------- */
+  var BOX_KEY="rg4_dash_boxen_v1", BOX_STD=["heute","divcal","alloc","kum","monat"];
+  var boxZustand=(function(){
+    var z={ order:BOX_STD.slice(), off:[] };
+    try{
+      var r=JSON.parse(localStorage.getItem(BOX_KEY)||"null");
+      if(r && Array.isArray(r.order)){
+        var o=r.order.filter(function(id,i,a){ return BOX_STD.indexOf(id)>=0 && a.indexOf(id)===i; });
+        BOX_STD.forEach(function(id,i){   /* neue Boxen: an Standardposition hinter dem Vorgaenger einsortieren */
+          if(o.indexOf(id)>=0) return;
+          var at=0; for(var k=i-1;k>=0;k--){ var q=o.indexOf(BOX_STD[k]); if(q>=0){ at=q+1; break; } }
+          o.splice(at,0,id);
+        });
+        z.order=o;
+      }
+      if(r && Array.isArray(r.off)) z.off=r.off.filter(function(id){ return BOX_STD.indexOf(id)>=0; });
+    }catch(e){}
+    return z;
+  })();
+  function boxSpeichern(){ try{ localStorage.setItem(BOX_KEY, JSON.stringify(boxZustand)); }catch(e){} }
+  function boxEl(id){ return document.querySelector('#dashBoxen>[data-box="'+id+'"]'); }
+  function boxSichtbar(id){ var el=boxEl(id); return !!el && !el.classList.contains("hidden"); }
+  function boxNachbar(id,dir){
+    var o=boxZustand.order, i=o.indexOf(id);
+    for(var k=i+dir;k>=0 && k<o.length;k+=dir){ if(boxSichtbar(o[k])) return k; }
+    return -1;
+  }
+  function boxAnwenden(){
+    var host=document.getElementById("dashBoxen");
+    boxZustand.order.forEach(function(id){ var el=boxEl(id); if(el) host.appendChild(el); });
+    boxZustand.order.forEach(function(id){
+      var el=boxEl(id); if(!el) return;
+      var aus=boxZustand.off.indexOf(id)>=0;
+      el.classList.toggle("hidden-box", aus);
+      var sw=el.querySelector(".box-switch"); if(sw){ sw.classList.toggle("off",aus); sw.setAttribute("aria-checked", aus?"false":"true"); }
+      var up=el.querySelector('.box-move[data-dir="-1"]'), dn=el.querySelector('.box-move[data-dir="1"]');
+      if(up) up.disabled = boxNachbar(id,-1)<0;
+      if(dn) dn.disabled = boxNachbar(id,1)<0;
+    });
+  }
+  function boxVerschieben(id,dir){
+    var k=boxNachbar(id,dir); if(k<0) return;
+    var o=boxZustand.order, i=o.indexOf(id), t=o[k]; o[k]=id; o[i]=t;
+    boxSpeichern(); boxAnwenden();
+  }
+  (function boxenAufbauen(){
+    BOX_STD.forEach(function(id){
+      var el=boxEl(id); if(!el) return;
+      var kopf=el.querySelector(".box-head"), summary=el.tagName==="DETAILS"?el.querySelector("summary"):null;
+      if(!kopf){
+        kopf=document.createElement("div"); kopf.className="box-head";
+        var h=el.querySelector(":scope>h2, :scope>summary>h2");
+        if(h){ h.parentNode.insertBefore(kopf,h); kopf.appendChild(h); if(summary) kopf.classList.add("in-sum"); }
+        else { var t=document.createElement("h2"); t.textContent=el.getAttribute("data-titel")||""; kopf.appendChild(t); el.insertBefore(kopf, el.firstChild); }
+      }
+      var ctl=document.createElement("span"); ctl.className="box-ctl";
+      ctl.innerHTML='<button class="box-move" type="button" data-dir="-1" aria-label="Box nach oben">▲</button><button class="box-move" type="button" data-dir="1" aria-label="Box nach unten">▼</button><button class="box-switch" type="button" role="switch" aria-checked="true" aria-label="Box ein- oder ausblenden"></button>';
+      kopf.appendChild(ctl);
+      ctl.addEventListener("click", function(e){
+        e.stopPropagation();
+        var b=e.target.closest("button"); if(!b) return; e.preventDefault();
+        if(b.classList.contains("box-switch")){
+          var i=boxZustand.off.indexOf(id); if(i>=0) boxZustand.off.splice(i,1); else boxZustand.off.push(id);
+          boxSpeichern(); boxAnwenden();
+        } else boxVerschieben(id, +b.getAttribute("data-dir"));
+      });
+    });
+    boxAnwenden();
+  })();
+
   function render(){
     var t = totals();
     messpunkt(t);
@@ -1034,10 +1232,12 @@
     }
 
     renderHeute(t);
+    renderDivCal();
     renderKum();
     renderPositions(t);
     renderPlan(t);
     renderHistory();
+    boxAnwenden();
   }
 
   /* Box „Heute": Verlaufskarte mit Balken-Graph + wischbare Themen-Kacheln */
