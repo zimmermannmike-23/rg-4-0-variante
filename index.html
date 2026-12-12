@@ -972,9 +972,21 @@
     if(Array.isArray(gepflegt) && gepflegt.some(function(v){ return v>0; })) return Number(gepflegt[m])||0;
     return roh*Math.pow(1+wachstumVon(p)/100, y-2026);
   }
+  /* Abgleich 12.12.2026: dieselbe Ausschuettung nur einmal zaehlen. getquin- bzw. RebalGold-Daten koennen
+     eine Dezember-Ausschuettung zweimal fuehren (z. B. JPM Ex 10.12.2026 mit Zahltag 30.12.2026 UND 08.01.2027,
+     SDIV Ex 17./18.12.2026). Gleicher Ex-Tag +/-3 Tage = doppelt; der fruehere Zahltag bleibt. */
+  function ohneDoppel(liste){
+    var gesehen=[], tag=function(d){ return new Date(String(d).slice(0,10)+"T12:00:00").getTime()/864e5; };
+    return (Array.isArray(liste)?liste:[]).slice().sort(function(a,b){ var x=String(a&&a.pay), y=String(b&&b.pay); return x<y?-1:x>y?1:0; }).filter(function(x){
+      if(!x || !x.ex) return true;
+      var t=tag(x.ex);
+      if(gesehen.some(function(g){ return Math.abs(g-t)<=3; })) return false;
+      gesehen.push(t); return true;
+    });
+  }
   function termineVon(p){
     var J=new Date().getFullYear();
-    if(Array.isArray(p.termine) && p.termine.some(function(x){ return +String(x.pay).slice(0,4)>=J; })) return p.termine;
+    if(Array.isArray(p.termine) && p.termine.some(function(x){ return +String(x.pay).slice(0,4)>=J; })) return ohneDoppel(p.termine);
     var c=STAMM.aus[stammTicker(p)], out=[];
     [J, J+1].forEach(function(y){
       for(var m=0;m<12;m++){
@@ -2009,7 +2021,7 @@
       var kuerzel=p.ticker||p.name||p.isin||"Position", isin=String(p.isin||"").trim().toUpperCase();
       /* Ausschuettungstermine: aus RebalGold 3.71 (mit Zahltag), sonst Monatswerte je Anteil aus der Position */
       var a=aus[isin], termine=null, tf=null, divs=null;
-      if(a && Array.isArray(a.termine)){ termine=a.termine; if(a.tf!=null) tf=zahl(a.tf); }
+      if(a && Array.isArray(a.termine)){ termine=ohneDoppel(a.termine); if(a.tf!=null) tf=zahl(a.tf); }
       if(p.divs && typeof p.divs==="object"){ divs={}; Object.keys(p.divs).forEach(function(y){ if(+y>=jahr && Array.isArray(p.divs[y])) divs[y]=p.divs[y].map(zahl); }); }
       if(isin) isins[isin]=1;
       var stand=""; (Array.isArray(p.lots)?p.lots:[]).forEach(function(l){ if(istDatum(l.d) && String(l.d).slice(0,10)>stand) stand=String(l.d).slice(0,10); });
