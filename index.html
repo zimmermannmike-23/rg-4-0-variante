@@ -135,7 +135,7 @@
   .box-switch::after{content:"";position:absolute;top:3px;right:3px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:right .2s}
   .box-switch.off{background:#cdd2d8}
   .box-switch.off::after{right:27px}
-  .box-switch:focus-visible,.box-move:focus-visible,.dc-year:focus-visible{outline:3px solid rgba(79,85,216,.5);outline-offset:2px}
+  .box-switch:focus-visible,.box-move:focus-visible,.dc-year button:focus-visible{outline:3px solid rgba(79,85,216,.5);outline-offset:2px}
   .dbx>.card.hidden-box{padding:12px 16px;background:#f7f9fc;box-shadow:none;border:1px solid #dde3ec}
   .dbx>.card.hidden-box>*:not(.box-head):not(summary){display:none}
   .dbx>.card.hidden-box #monatBox{display:none}
@@ -151,7 +151,9 @@
   /* ---------- Dividendenkalender ---------- */
   #divCalCard .box-head{margin-bottom:14px}
   #divCalCard .box-head>h2{font-size:clamp(26px,7.4vw,36px);line-height:1.1;letter-spacing:-.02em;font-weight:800;color:#0f1219}
-  .dc-year{min-height:0;border:0;background:#eef2f8;border-radius:999px;padding:8px 14px;font-weight:800;font-size:16px;color:#0f1219;cursor:pointer;flex:none;font-variant-numeric:tabular-nums}
+  .dc-year{display:inline-flex;align-items:center;gap:6px;background:#eef2f8;border-radius:999px;padding:3px 4px;font-weight:800;font-size:16px;color:#0f1219;flex:none;font-variant-numeric:tabular-nums}
+  .dc-year span{min-width:46px;text-align:center}
+  .dc-year button{min-height:0;width:34px;height:34px;border:0;border-radius:50%;background:transparent;color:#46556e;font-size:24px;line-height:1;font-weight:800;cursor:pointer;padding:0}
   .dc-panel{background:linear-gradient(120deg,#0a164a,#6040dc);border-radius:24px;padding:16px;color:#fff}
   .dc-kopf,.dc-row{display:grid;grid-template-columns:118px minmax(0,1fr);column-gap:10px;align-items:center}
   .dc-kopf{padding:0 10px 4px}
@@ -591,7 +593,7 @@
         <div id="heuteBox"></div>
       </div>
       <div class="card hidden" id="divCalCard" data-box="divcal">
-        <div class="box-head"><h2>Dividendenkalender</h2><button class="dc-year" id="dcYear" type="button" aria-label="Jahr wechseln"></button></div>
+        <div class="box-head"><h2>Dividendenkalender</h2><div class="dc-year" role="group" aria-label="Jahr"><button type="button" id="dcPrev" aria-label="Vorheriges Jahr">‹</button><span id="dcYear" aria-live="polite"></span><button type="button" id="dcNext" aria-label="Nächstes Jahr">›</button></div></div>
         <div id="divCalBox"></div>
       </div>
       <div class="card" id="allocCard" data-box="alloc">
@@ -1126,16 +1128,15 @@
     }).join("");
     var kacheln=d.mon.map(function(v,i){
       var th=MONAT_THEMA[i];
-      return '<div class="dc-m" style="background:linear-gradient(135deg,'+th[0]+','+th[1]+')"><b>'+MON_K[i]+'</b><span class="dc-sum'+(v>0?'':' null')+'">'+(v>0?esc(eur(v)):'–')+'</span>'
+      return '<div class="dc-m" style="background:linear-gradient(135deg,'+th[0]+','+th[1]+')"><b>'+MON_K[i]+'</b><span class="dc-sum'+(v>0?'':' null')+'">'+esc(eur(v))+'</span>'
         +'<span class="dc-motiv" aria-hidden="true"><svg viewBox="0 0 48 48">'+th[2]+'</svg></span></div>';
     }).join("");
     box.innerHTML='<div class="dc-panel">'+kopf+(zeilen||'')+'</div><div class="dc-monate">'+kacheln+'</div>'
       +'<div class="dc-jahr"><span class="l">'+dcJahr+' gesamt</span><span class="w">'+esc(eur(d.summe))+'</span></div>';
   }
-  document.getElementById("dcYear").addEventListener("click", function(e){
-    e.preventDefault(); e.stopPropagation();
-    var J=new Date().getFullYear(); dcJahr = dcJahr>=Math.min(STAMM.bis,J+14) ? J : dcJahr+1; renderDivCal();
-  });
+  function dcWechsel(d){ return function(e){ e.preventDefault(); e.stopPropagation(); dcJahr=Math.max(2000,Math.min(2100,dcJahr+d)); renderDivCal(); }; }
+  document.getElementById("dcPrev").addEventListener("click", dcWechsel(-1));
+  document.getElementById("dcNext").addEventListener("click", dcWechsel(1));
 
   /* ---------- Dashboard-Boxen: Ein/Aus und Reihenfolge (eigener Schluessel, beruehrt keine anderen Daten) ---------- */
   var BOX_KEY="rg4_dash_boxen_v1", BOX_STD=["heute","divcal","alloc","kum","monat"];
@@ -1339,7 +1340,9 @@
     /* gemeinsamer fliessender Verlauf: Ausschuettung endet in der Mischfarbe, Zahlung beginnt mit ihr */
     var mix=hexMix(th[1],pa,.5), ov="linear-gradient(rgba(8,12,28,.14),rgba(8,12,28,.14)),";
     var bgA=ov+"linear-gradient(115deg,"+th[0]+" 0%,"+th[1]+" 58%,"+mix+" 100%)";
-    var bgB=ov+"linear-gradient(115deg,"+mix+" 0%,"+pa+" 38%,"+pb+" 100%)";
+    var mix2=hexMix(pb,"#4634b4",.5);
+    var bgB=ov+"linear-gradient(115deg,"+mix+" 0%,"+pa+" 38%,"+pb+" 72%,"+mix2+" 100%)";
+    var bgC=ov+"linear-gradient(115deg,"+mix2+" 0%,#4634b4 34%,#6040dc 100%)";
     var schnee=m===11 ? '<svg class="heute-schnee" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+SCHNEE.map(function(q){ return '<circle cx="'+q[0]+'" cy="'+q[1]+'" r="'+q[2]+'" fill="#fff"/>'; }).join("")+'</svg>' : "";
     var motiv='<div class="heute-motiv" aria-hidden="true"><svg viewBox="0 0 48 48">'+th[2]+'</svg></div>';
     boxen.push(themaBox("Ausschüttung",
@@ -1350,6 +1353,12 @@
     boxen.push(themaBox("Nächste Zahlung", zeileN, n?eur(n.netto):"—", "", bgB,
       function(w){ return '<div class="heute-fuss"><strong class="'+(w.length>9?"lang":"")+'">'+esc(w)+'</strong>'
         +(li?'<span class="heute-logo" aria-hidden="true"><img src="'+LOGOS[li.key]+'" alt="" width="112" height="112" decoding="async" /></span>':'')+'</div>'; }));
+    /* Ausstehende Dividende: alle Zahlungen mit Zahltag nach heute bis 31.12. des laufenden Jahres */
+    var heuteS=heuteISO(), jahrEnde=heuteS.slice(0,4)+"-12-31";
+    var ausst=z.filter(function(x){ return !x.nurMonat && x.pay>heuteS && x.pay<=jahrEnde; }).reduce(function(a,x){ return a+x.netto; },0);
+    var kal='<div class="heute-motiv" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="6" y="8" width="36" height="32" rx="8" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="3"/><path d="M6 19h36" stroke="#fff" stroke-opacity=".85" stroke-width="3"/><circle cx="17" cy="30" r="2.8" fill="#fff"/><circle cx="31" cy="30" r="2.8" fill="#fff"/></svg></div>';
+    boxen.push(themaBox("Ausstehende Dividende","bis 31.12.",eur(ausst),"",bgC,
+      function(w){ return kal+'<strong class="'+(w.length>9?"lang":"")+'">'+esc(w)+'</strong>'; }));
     box.innerHTML='<div class="heute-karte"><p class="heute-label">'+esc(label)+'</p><p class="heute-wert">'+eur(t.value)+'</p>'+pill+heuteGraph(kumuliert())+'</div>'
       +'<div class="heute-reihe" data-boxen=".heute-box" data-punkte=".heute-dots i" aria-label="Kennzahlen, horizontal wischbar" tabindex="0">'+boxen.join("")+'</div>'
       +'<div class="heute-dots" aria-hidden="true">'+boxen.map(function(_,i){ return '<i'+(i===0?' class="an"':'')+'></i>'; }).join("")+'</div>';
